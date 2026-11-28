@@ -16,7 +16,7 @@ import chalk from 'chalk';
 import { Outcome, Program, program, success } from 'defectless';
 import { Cmd } from '../common';
 import { CliModuleParams } from './cli.module';
-import { TaskProgressService } from './services/task-progress.service';
+import { TaskProgressService } from './services';
 
 function delay(ms: number): Outcome<void, never> {
   return Outcome.fromSupplier(() => new Promise((resolve) => setTimeout(resolve, ms)));
@@ -58,7 +58,7 @@ export class CliAdminLayer extends AbstractAdminLayer<CliModuleParams> {
       case Cmd.info_show:
         return Outcome.fromSupplier(() =>
           this.publicInfoPort().match(
-            (info: PublicInfo) => console.log(JSON.stringify(info, null, 2)),
+            (info: PublicInfo) => console.dir(info, { depth: null }),
             (err) => printError(err),
             (defect) => printError(defect),
           ),

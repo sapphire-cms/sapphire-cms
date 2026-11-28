@@ -29,12 +29,13 @@ import {
   UnknownContentTypeError,
   UnsupportedContentVariant,
 } from '@sapphire-cms/core';
-import { FileError, FsError, readMedia, printError } from '@sapphire-cms/node';
+import { FileError, FsError, printError, readMedia } from '@sapphire-cms/node';
 import chalk from 'chalk';
 import { failure, Outcome, Program, program, success } from 'defectless';
 import { Cmd, optsFromArray, ProcessError, TextFormParseError } from '../common';
 import { CliModuleParams } from './cli.module';
-import { TextFormService } from './services/textform.service';
+import { renderContentSchemas, renderDocument } from './render';
+import { TextFormService } from './services';
 
 const IN_DOC_COMMAND_PATTERN = /cmd:new(?:\s+([^\s]+))?/;
 
@@ -211,12 +212,8 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
   }
 
   private listSchemas(credential?: Credential): Outcome<void, PortError | AuthorizationError> {
-    return this.listContentSchemasPort(credential).map((allSchemas) => {
-      for (const schema of allSchemas) {
-        console.log(
-          `${chalk.blue(schema.ref.key)} (${schema.type})   ${chalk.grey(schema.description)}`,
-        );
-      }
+    return this.listContentSchemasPort(credential).map((schemas) => {
+      console.log(renderContentSchemas(schemas));
     });
   }
 
@@ -261,7 +258,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
         return;
       }
 
-      console.dir(optionalDoc.value, { depth: null });
+      console.log(renderDocument(optionalDoc.value));
     });
   }
 

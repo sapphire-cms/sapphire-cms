@@ -36,6 +36,10 @@ const config: rollup.RollupOptions[] = [
       '@inquirer/prompts',
       'cli-progress',
       'ora',
+      'cli-table3',
+      'string-width',
+      'marked',
+      'marked-terminal',
     ],
   },
   {
