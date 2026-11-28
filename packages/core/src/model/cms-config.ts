@@ -7,7 +7,6 @@ export interface ModuleConfig {
 }
 
 export interface ModulesConfig {
-  debug?: boolean;
   modules: ModuleConfig[];
 }
 
@@ -35,9 +34,6 @@ export function overloadCmsConfig(base: CmsConfig, overload: CmsConfig): CmsConf
 
   // Overload profile
   result.profile = overload.profile;
-
-  // Overload debug
-  result.config.debug = overload.config.debug || result.config.debug;
 
   // Overload layers
   Object.assign(result.layers, overload.layers);

@@ -83,7 +83,6 @@ export function cmsExecutor(invocationDir: string, cliArgs: Args, profile?: stri
     const tmpCmsConfig: CmsConfig = {
       extends: cmsConfigFile,
       config: {
-        debug: cmsConfig.config.debug,
         modules: [cliModuleConfig],
       },
       layers: {

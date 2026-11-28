@@ -6,9 +6,6 @@ import {
   CmsConfig,
   ContentSchema,
   Manifest,
-  normalizeContentSchema,
-  normalizePipelineSchema,
-  normalizeShaperSchema,
   Option,
   PipelineSchema,
   SapphireModuleClass,
@@ -106,12 +103,10 @@ export default class NodeBootstrapLayer implements BootstrapLayer<NodeModulePara
         .map((entry) => path.join(entry.parentPath, entry.name));
       const loadingTasks = contentSchemasFiles.map((file) => loadYaml(file, ZContentSchema));
 
-      return Outcome.all(loadingTasks)
-        .map((loaded) => loaded.map((yaml) => normalizeContentSchema(yaml)))
-        .mapFailure((errors) => {
-          // TODO: find a cleaner solution. Do not swallow the errors
-          return errors.filter((error) => !!error)[0];
-        });
+      return Outcome.all(loadingTasks).mapFailure((errors) => {
+        // TODO: find a cleaner solution. Do not swallow the errors
+        return errors.filter((error) => !!error)[0];
+      });
     }, this).mapFailure((err) => err.wrapIn(BootstrapError));
   }
 
@@ -125,12 +120,10 @@ export default class NodeBootstrapLayer implements BootstrapLayer<NodeModulePara
         .map((entry) => path.join(entry.parentPath, entry.name));
       const loadingTasks = pipelineFiles.map((file) => loadYaml(file, ZPipelineSchema));
 
-      return Outcome.all(loadingTasks)
-        .map((loaded) => loaded.map((yaml) => normalizePipelineSchema(yaml)))
-        .mapFailure((errors) => {
-          // TODO: find a cleaner solution. Do not swallow the errors
-          return errors.filter((error) => !!error)[0];
-        });
+      return Outcome.all(loadingTasks).mapFailure((errors) => {
+        // TODO: find a cleaner solution. Do not swallow the errors
+        return errors.filter((error) => !!error)[0];
+      });
     }, this).mapFailure((err) => err.wrapIn(BootstrapError));
   }
 
@@ -144,12 +137,10 @@ export default class NodeBootstrapLayer implements BootstrapLayer<NodeModulePara
         .map((entry) => path.join(entry.parentPath, entry.name));
       const loadingTasks = pipelineFiles.map((file) => loadYaml(file, ZShaperSchema));
 
-      return Outcome.all(loadingTasks)
-        .map((loaded) => loaded.map((yaml) => normalizeShaperSchema(yaml)))
-        .mapFailure((errors) => {
-          // TODO: find a cleaner solution. Do not swallow the errors
-          return errors.filter((error) => !!error)[0];
-        });
+      return Outcome.all(loadingTasks).mapFailure((errors) => {
+        // TODO: find a cleaner solution. Do not swallow the errors
+        return errors.filter((error) => !!error)[0];
+      });
     }, this).mapFailure((err) => err.wrapIn(BootstrapError));
   }
 
@@ -201,9 +192,7 @@ export default class NodeBootstrapLayer implements BootstrapLayer<NodeModulePara
 
           for (const schemaPath of preset.schemas) {
             const schemaFile = path.resolve(path.dirname(manifestFile), schemaPath);
-            const contentSchema = normalizeContentSchema(
-              yield loadYaml(schemaFile, ZContentSchema),
-            );
+            const contentSchema: ContentSchema = yield loadYaml(schemaFile, ZContentSchema);
             contentSchema.preset = preset.name;
             presetSchemas.push(contentSchema);
           }

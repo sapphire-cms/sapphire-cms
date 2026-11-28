@@ -4,7 +4,6 @@ import { CmsConfig, deepClone, id, module, overloadCmsConfig } from '../../src';
 test('overloadCmsConfig', () => {
   const baseConfig: CmsConfig = {
     config: {
-      debug: false,
       modules: [
         {
           module: id`cli`,
@@ -38,7 +37,6 @@ test('overloadCmsConfig', () => {
     profile: id`prod`,
     extends: './sapphire-cms.config.yaml',
     config: {
-      debug: true,
       modules: [
         {
           module: id`cli`,
@@ -63,7 +61,6 @@ test('overloadCmsConfig', () => {
   const expected: CmsConfig = {
     profile: id`prod`,
     config: {
-      debug: true,
       modules: [
         {
           module: id`cli`,

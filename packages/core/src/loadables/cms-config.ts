@@ -1,36 +1,17 @@
 import { z } from 'zod/mini';
-import { toZodRefinement } from '../common';
-import { asModule, ModuleReference, asId, idValidator } from '../kernel';
-
-const ZModuleRefSchema = z.optional(
-  z.pipe(
-    z.string().check(z.superRefine(toZodRefinement(ModuleReference.validate))),
-    z.transform(asModule),
-  ),
-);
-
-const ZScalarSchema = z.union([z.string(), z.number(), z.boolean()]);
-
-const ZModuleConfigValueSchema = z.union([ZScalarSchema, z.array(ZScalarSchema)]);
+import { ZIdSchema, ZModuleReferenceSchema, ZParamsSchema } from './common';
 
 export const ZCmsConfigSchema = z.object({
-  profile: z.optional(
-    z.pipe(z.string().check(z.superRefine(toZodRefinement(idValidator))), z.transform(asId)),
-  ),
+  profile: z.optional(ZIdSchema),
   extends: z.optional(z.string()),
 
   config: z._default(
     z.object({
-      debug: z.optional(z.boolean()),
-
       modules: z._default(
         z.array(
           z.object({
-            module: z.pipe(
-              z.string().check(z.superRefine(toZodRefinement(idValidator))),
-              z.transform(asId),
-            ),
-            config: z.record(z.string(), ZModuleConfigValueSchema),
+            module: ZIdSchema,
+            config: ZParamsSchema,
           }),
         ),
         [],
@@ -41,15 +22,15 @@ export const ZCmsConfigSchema = z.object({
 
   layers: z._default(
     z.object({
-      bootstrap: ZModuleRefSchema,
-      persistence: ZModuleRefSchema,
-      backup: ZModuleRefSchema,
-      admin: ZModuleRefSchema,
-      management: ZModuleRefSchema,
-      public: ZModuleRefSchema,
-      platform: ZModuleRefSchema,
-      security: ZModuleRefSchema,
-      media: ZModuleRefSchema,
+      bootstrap: z.optional(ZModuleReferenceSchema),
+      persistence: z.optional(ZModuleReferenceSchema),
+      backup: z.optional(ZModuleReferenceSchema),
+      admin: z.optional(ZModuleReferenceSchema),
+      management: z.optional(ZModuleReferenceSchema),
+      public: z.optional(ZModuleReferenceSchema),
+      platform: z.optional(ZModuleReferenceSchema),
+      security: z.optional(ZModuleReferenceSchema),
+      media: z.optional(ZModuleReferenceSchema),
     }),
     {},
   ),

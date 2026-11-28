@@ -1,9 +1,8 @@
 import { z } from 'zod/mini';
-import { toZodRefinement } from '../common';
-import { asId, idValidator } from '../kernel';
+import { ZIdSchema } from './common';
 
 const ZWebModule = z.object({
-  name: z.pipe(z.string().check(z.superRefine(toZodRefinement(idValidator))), z.transform(asId)),
+  name: ZIdSchema,
   root: z.string(),
   mount: z.string(),
   spa: z._default(z.boolean(), false),
@@ -14,13 +13,13 @@ const ZBundleConfig = z.object({
 });
 
 const ZPlatformAdapter = z.object({
-  name: z.pipe(z.string().check(z.superRefine(toZodRefinement(idValidator))), z.transform(asId)),
+  name: ZIdSchema,
   path: z.string(),
   bundle: z._default(ZBundleConfig, { exclude: [] }),
 });
 
 const ZPreset = z.object({
-  name: z.pipe(z.string().check(z.superRefine(toZodRefinement(idValidator))), z.transform(asId)),
+  name: ZIdSchema,
   schemas: z._default(z.array(z.string()), []),
 });
 
