@@ -9,6 +9,7 @@ export type MapTypeArray<T extends readonly (keyof ParamTypes)[]> = ParamTypes[T
 
 export type AnyParamType = string | number | boolean;
 
+// TODO: add default, example and enum
 export type ParamDef<Name extends string = string> = {
   name: Name;
   description?: string;

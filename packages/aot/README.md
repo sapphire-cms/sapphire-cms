@@ -24,6 +24,8 @@ scms build
 
 ## Parameters
 
-| Parameter | Type   | Mandatory | Description                                                                             |
-| --------- | ------ | --------- | --------------------------------------------------------------------------------------- |
-| dist      | string | no        | Absolute or relative path (from the root) to the output dirrectory. Defaults to `dist`. |
+| Parameter | Type     | Mandatory | Description                                                                                        |
+| --------- | -------- | --------- | -------------------------------------------------------------------------------------------------- |
+| dist      | string   | no        | Path to the output directory, either absolute or relative to the project root. Defaults to `dist`. |
+| formats   | string[] | no        | Module formats in which bundles are generated. Defaults to `["esm", "cjs"]`.                       |
+| minify    | boolean  | no        | Whether to generate minified versions of the bundles. Defaults to `false`.                         |

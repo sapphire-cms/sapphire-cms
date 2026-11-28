@@ -8,9 +8,15 @@ import terser from '@rollup/plugin-terser';
 import typescript from '@rollup/plugin-typescript';
 import { OuterError } from '@sapphire-cms/core';
 import { getPathWithoutExtension } from '@sapphire-cms/node';
-import { Outcome } from 'defectless';
+import { Outcome, Program, program } from 'defectless';
 import { ModuleFormat, OutputPluginOption, rollup, RollupBuild, RollupOptions } from 'rollup';
 import { visualizer } from 'rollup-plugin-visualizer';
+import { AotResolvedParams } from './aot-module-params';
+
+const extensions = {
+  esm: 'js',
+  cjs: 'cjs',
+};
 
 export class BundleError extends OuterError {
   public readonly _tag = 'BundleError';
@@ -30,6 +36,7 @@ export class Bundler {
     private readonly entryFile: string,
     private readonly tsconfigFile: string,
     private readonly exclude: string[],
+    private readonly params: AotResolvedParams,
   ) {
     this.outputFilePrefix = path.basename(getPathWithoutExtension(entryFile));
 
@@ -78,35 +85,36 @@ export class Bundler {
       },
     });
 
-    const visualizerPlugin = visualizer({
-      filename: path.join(this.outputDir, `${this.outputFilePrefix}.html`),
-      template: 'treemap',
-      gzipSize: true,
-      brotliSize: true,
-    });
+    return Bundler.createRollup(this.buildOptions).flatMap((build) =>
+      program(function* (): Program<void, BundleError> {
+        for (const format of this.params.formats) {
+          const ext = extensions[format];
 
-    return Bundler.createRollup(this.buildOptions).flatMap((build) => {
-      return Bundler.write(build, path.join(this.outputDir, `${this.outputFilePrefix}.js`), 'esm', [
-        visualizerPlugin,
-      ])
-        .through(() =>
-          Bundler.write(
+          const visualizerPlugin = visualizer({
+            filename: path.join(this.outputDir, `${this.outputFilePrefix}.${ext}.html`),
+            template: 'treemap',
+            gzipSize: true,
+            brotliSize: true,
+          });
+
+          yield Bundler.write(
             build,
-            path.join(this.outputDir, `${this.outputFilePrefix}.min.js`),
-            'esm',
-            [terserPlugin],
-          ),
-        )
-        .through(() =>
-          Bundler.write(build, path.join(this.outputDir, `${this.outputFilePrefix}.cjs`), 'cjs'),
-        )
-        .through(() =>
-          Bundler.write(build, path.join(this.outputDir, `${this.outputFilePrefix}.cjs`), 'cjs', [
-            terserPlugin,
-          ]),
-        )
-        .finally(() => Bundler.closeBuild(build));
-    });
+            path.join(this.outputDir, `${this.outputFilePrefix}.${ext}`),
+            format,
+            [visualizerPlugin],
+          );
+
+          if (this.params.minify) {
+            yield Bundler.write(
+              build,
+              path.join(this.outputDir, `${this.outputFilePrefix}.min.${ext}`),
+              format,
+              [terserPlugin],
+            );
+          }
+        }
+      }, this).finally(() => Bundler.closeBuild(build)),
+    );
   }
 
   private static write(

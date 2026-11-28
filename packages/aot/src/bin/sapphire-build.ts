@@ -39,6 +39,7 @@ import {
 import { failure, Outcome, program, Program } from 'defectless';
 import { Eta } from 'eta';
 import * as packageJson from '../../package.json';
+import { AotModuleParams, resolveParams } from './aot-module-params';
 import { BundleError, Bundler } from './bundler';
 import { kebabToCamel } from './utils';
 
@@ -178,11 +179,12 @@ const main = new Command()
         presets: templatePresets,
       };
 
-      // TODO: get formats (esm, cjs) from config
-      const distDir =
-        (cmsConfig.config.modules.filter((m) => m.module === 'aot')[0]?.config.dist as string) ||
-        'dist';
-      const outputDir = path.resolve(root, distDir, 'sapphire-cms');
+      const configParams: AotModuleParams = (cmsConfig.config.modules.filter(
+        (m) => m.module === 'aot',
+      )[0]?.config || {}) as unknown as AotModuleParams;
+      const aotParams = resolveParams(configParams);
+
+      const outputDir = path.resolve(root, aotParams.dist, 'sapphire-cms');
 
       // Write tsconfig
       const tsconfigFile = path.join(outputDir, 'tsconfig.json');
@@ -205,6 +207,7 @@ const main = new Command()
             platformAdapter.path,
             tsconfigFile,
             [...platformAdapter.bundle.exclude, ...nodeBuiltins],
+            aotParams,
           );
           yield bundler.buildAll();
         }
