@@ -1,15 +1,14 @@
-import { Program, program, failure, Outcome } from 'defectless';
+import { Outcome } from 'defectless';
 import { FsError, JsonParsingError } from './errors';
 import { readTextFile } from './fs-utils';
 
-export function loadJson<T>(file: string): Outcome<T, FsError | JsonParsingError> {
-  return program(function* (): Program<T, FsError | JsonParsingError> {
-    const raw = yield readTextFile(file);
+export function parseJson<T>(raw: string): Outcome<T, JsonParsingError> {
+  return Outcome.fromFunction(
+    JSON.parse,
+    (parsingError) => new JsonParsingError(`Failed to parse JSON`, parsingError),
+  )(raw);
+}
 
-    try {
-      return JSON.parse(raw) as T;
-    } catch (parsingError) {
-      return failure(new JsonParsingError(`Failed to parse JSON file ${file}`, parsingError));
-    }
-  });
+export function loadJson<T>(file: string): Outcome<T, FsError | JsonParsingError> {
+  return readTextFile(file).flatMap(parseJson<T>);
 }

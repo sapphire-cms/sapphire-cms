@@ -49,6 +49,7 @@ export function createPort<
         return reject(new PortError('Port handler not assigned'));
       }
 
+      /* eslint-disable no-restricted-syntax */
       try {
         await worker(...args).match(resolve, reject, reject);
       } catch (err) {
@@ -57,6 +58,7 @@ export function createPort<
         active--;
         runNext();
       }
+      /* eslint-enable no-restricted-syntax */
     };
 
     queue.push(task);

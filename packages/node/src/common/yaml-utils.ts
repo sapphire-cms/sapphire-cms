@@ -33,14 +33,13 @@ export function loadYaml<T extends z.ZodMiniType>(
   return program(function* (): Program<z.infer<T>, FsError | YamlParsingError> {
     const raw = yield readTextFile(file);
 
-    let result;
-
-    try {
-      const parsed = camelcaseKeys(yaml.parse(raw), { deep: true });
-      result = schema.safeParse(parsed);
-    } catch (parsingError) {
-      return failure(new YamlParsingError(`Failed to parse YAML file ${file}`, parsingError));
-    }
+    const result = yield Outcome.fromSupplier(
+      () => {
+        const parsed = camelcaseKeys(yaml.parse(raw), { deep: true });
+        return schema.safeParse(parsed);
+      },
+      (parsingError) => new YamlParsingError(`Failed to parse YAML file ${file}`, parsingError),
+    );
 
     if (!result.success) {
       return failure(

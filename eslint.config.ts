@@ -117,6 +117,10 @@ export default defineConfig([
           selector: 'ThrowStatement',
           message: '`throw` statements are not allowed. Use defectless Outcome instead.',
         },
+        {
+          selector: 'TryStatement',
+          message: 'Avoid try/catch. Use Outcome-based error handling instead.',
+        },
       ],
 
       'boundaries/no-private': [

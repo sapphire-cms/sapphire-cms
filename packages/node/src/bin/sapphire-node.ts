@@ -4,7 +4,7 @@ import { Command } from '@commander-js/extra-typings';
 import { BootstrapError, CmsLoader, Option, PlatformError } from '@sapphire-cms/core';
 import { failure, Program, program } from 'defectless';
 import * as packageJson from '../../package.json';
-import { FsError, resolveYamlFile } from '../common';
+import { FsError, logo, printError, resolveYamlFile } from '../common';
 import NodeBootstrapLayer from '../module/node-bootstrap.layer';
 
 const main = new Command()
@@ -52,15 +52,17 @@ const main = new Command()
       const cmsLoader = new CmsLoader(systemBootstrap);
       const sapphireCms = yield cmsLoader.loadSapphireCms(opts.profile);
 
+      console.log(`\n${logo(packageJson.version)}\n`);
+
       return sapphireCms.run();
     }).match(
       () => {},
       (err) => {
-        console.error(err);
+        printError(err);
         process.exit(1);
       },
       (defect) => {
-        console.error(defect);
+        printError(defect);
         process.exit(1);
       },
     );

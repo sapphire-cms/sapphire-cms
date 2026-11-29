@@ -19,6 +19,10 @@ export class AuthorizationError extends Throwable {
 export abstract class OuterError extends Throwable {
   public abstract _tag: string;
 
+  protected constructor(message: string, cause?: unknown) {
+    super(message, cause);
+  }
+
   public wrapIn<T extends OuterError>(errorClass: new (message: string, cause?: unknown) => T): T {
     return new errorClass(this.message, this);
   }

@@ -353,11 +353,10 @@ export class CmsLoader {
         );
       })
       .mapFailure((errors) => {
-        const message = errors
-          .filter((error) => !!error)
-          .map((error) => error?.message)
-          .join('\n');
-        return new BootstrapError(message);
+        const definedErrors = errors.filter((error) => !!error) as BootstrapError[];
+        const message = definedErrors.map((error) => error.message).join('\n');
+        const causes = definedErrors.map((error) => error?.cause).filter((cause) => !!cause);
+        return new BootstrapError(message, causes);
       });
   }
 
