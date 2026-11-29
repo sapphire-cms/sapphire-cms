@@ -44,16 +44,13 @@ import { SecureManagementLayer } from './secure-management.layer';
 export class ContentService implements AfterInitAware {
   private readonly toPublish: Map<string, DocumentReference[]> = new Map();
 
-  // TODO: write test
-  // eslint-disable-next-line @typescript-eslint/explicit-member-accessibility
-  static createDocumentId(schema: HydratedContentSchema, providedDocId?: Id): Id {
+  public static createDocumentId(schema: HydratedContentSchema, providedDocId?: Id): Id {
     return schema.type === ContentType.SINGLETON
-      ? schema.ref.module
-      : providedDocId || generateId(schema.ref + '-');
+      ? schema.store
+      : providedDocId || generateId(schema.store + '-');
   }
 
-  // eslint-disable-next-line @typescript-eslint/explicit-member-accessibility
-  static resolveVariant(
+  public static resolveVariant(
     contentSchema: HydratedContentSchema,
     variant?: Id,
   ): Outcome<Id, UnsupportedContentVariant> {

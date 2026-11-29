@@ -65,12 +65,13 @@ export class RestAdminLayer extends AbstractAdminLayer {
         res.status(204).body('done');
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           AuthorizationError: (authorizationError) => {
             res.status(403).body(String(authorizationError));
           },
           _: (otherError) => {
-            console.error(otherError);
             res.status(500).body(String(otherError));
           },
         });
@@ -95,12 +96,13 @@ export class RestAdminLayer extends AbstractAdminLayer {
         res.status(204);
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           AuthorizationError: (authorizationError) => {
             res.status(403).body(String(authorizationError));
           },
           _: (otherError) => {
-            console.error(otherError);
             res.status(500).body(String(otherError));
           },
         });
@@ -122,12 +124,13 @@ export class RestAdminLayer extends AbstractAdminLayer {
         res.status(201).body(taskState);
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           AuthorizationError: (authorizationError) => {
             res.status(403).body(String(authorizationError));
           },
           _: (otherError) => {
-            console.error(otherError);
             res.status(500).body(String(otherError));
           },
         });
@@ -149,12 +152,13 @@ export class RestAdminLayer extends AbstractAdminLayer {
         res.status(201).body(taskState);
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           AuthorizationError: (authorizationError) => {
             res.status(403).body(String(authorizationError));
           },
           _: (otherError) => {
-            console.error(otherError);
             res.status(500).body(String(otherError));
           },
         });
@@ -179,12 +183,13 @@ export class RestAdminLayer extends AbstractAdminLayer {
         res.status(200).body(taskState);
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           AuthorizationError: (authorizationError) => {
             res.status(403).body(String(authorizationError));
           },
           _: (otherError) => {
-            console.error(otherError);
             res.status(500).body(String(otherError));
           },
         });
@@ -209,12 +214,13 @@ export class RestAdminLayer extends AbstractAdminLayer {
         res.status(200).body(taskState);
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           AuthorizationError: (authorizationError) => {
             res.status(403).body(String(authorizationError));
           },
           _: (otherError) => {
-            console.error(otherError);
             res.status(500).body(String(otherError));
           },
         });
@@ -236,12 +242,13 @@ export class RestAdminLayer extends AbstractAdminLayer {
         res.status(204);
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           AuthorizationError: (authorizationError) => {
             res.status(403).body(String(authorizationError));
           },
           _: (otherError) => {
-            console.error(otherError);
             res.status(500).body(String(otherError));
           },
         });

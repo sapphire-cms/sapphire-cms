@@ -9,6 +9,7 @@ import {
   MediaAsset,
   MediaType,
   Option,
+  StoreSchema,
 } from '@sapphire-cms/core';
 import { Context, Delete, Get, Post, Put, QueryParams } from '@tsed/common';
 import { Controller } from '@tsed/di';
@@ -52,16 +53,19 @@ export class RestManagementLayer extends AbstractManagementLayer {
 
     return this.listContentSchemasPort(credential).match(
       (schemas) => {
-        const drySchemas = schemas.map((schema) => schema.dry);
+        const drySchemas = schemas.map((schema) =>
+          Object.assign({ store: schema.store }, schema.dry),
+        );
         res.status(200).body(drySchemas);
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           AuthorizationError: (authorizationError) => {
             res.status(403).body(String(authorizationError));
           },
           _: (otherError) => {
-            console.error(otherError);
             res.status(500).body(String(otherError));
           },
         });
@@ -84,18 +88,21 @@ export class RestManagementLayer extends AbstractManagementLayer {
     return this.getStoreContentSchemaPort(asId(store), credential).match(
       (optionalSchema) => {
         if (Option.isSome(optionalSchema)) {
-          res.status(200).body(optionalSchema.value);
+          const schema = optionalSchema.value;
+          const StoreSchema: StoreSchema = Object.assign({ store: schema.store }, schema.dry);
+          res.status(200).body(StoreSchema);
         } else {
           res.status(404).body(`Schema for the store ${store} was not found.`);
         }
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           AuthorizationError: (authorizationError) => {
             res.status(403).body(String(authorizationError));
           },
           _: (otherError) => {
-            console.error(otherError);
             res.status(500).body(String(otherError));
           },
         });
@@ -130,6 +137,8 @@ export class RestManagementLayer extends AbstractManagementLayer {
         }
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           UnknownContentTypeError: (unknownContentType) => {
             res.status(404).body(String(unknownContentType));
@@ -144,7 +153,6 @@ export class RestManagementLayer extends AbstractManagementLayer {
             res.status(403).body(String(authorizationError));
           },
           _: (internalError) => {
-            console.error(internalError);
             res.status(500).body(String(internalError));
           },
         });
@@ -177,6 +185,8 @@ export class RestManagementLayer extends AbstractManagementLayer {
         res.status(200).body(doc);
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           UnknownContentTypeError: (unknownContentType) => {
             res.status(404).body(String(unknownContentType));
@@ -194,7 +204,6 @@ export class RestManagementLayer extends AbstractManagementLayer {
             res.status(403).body(String(authorizationError));
           },
           _: (internalError) => {
-            console.error(internalError);
             res.status(500).body(String(internalError));
           },
         });
@@ -230,6 +239,8 @@ export class RestManagementLayer extends AbstractManagementLayer {
         }
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           UnknownContentTypeError: (unknownContentType) => {
             res.status(404).body(String(unknownContentType));
@@ -244,7 +255,6 @@ export class RestManagementLayer extends AbstractManagementLayer {
             res.status(403).body(String(authorizationError));
           },
           _: (internalError) => {
-            console.error(internalError);
             res.status(500).body(String(internalError));
           },
         });
@@ -269,6 +279,8 @@ export class RestManagementLayer extends AbstractManagementLayer {
         res.status(200).body(docs);
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           UnknownContentTypeError: (unknownContentType) => {
             res.status(404).body(String(unknownContentType));
@@ -277,7 +289,6 @@ export class RestManagementLayer extends AbstractManagementLayer {
             res.status(403).body(String(authorizationError));
           },
           _: (internalError) => {
-            console.error(internalError);
             res.status(500).body(String(internalError));
           },
         });
@@ -308,6 +319,8 @@ export class RestManagementLayer extends AbstractManagementLayer {
         res.status(204);
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           UnknownContentTypeError: (unknownContentType) => {
             res.status(404).body(String(unknownContentType));
@@ -325,7 +338,6 @@ export class RestManagementLayer extends AbstractManagementLayer {
             res.status(403).body(String(authorizationError));
           },
           _: (internalError) => {
-            console.error(internalError);
             res.status(500).body(String(internalError));
           },
         });
@@ -349,12 +361,13 @@ export class RestManagementLayer extends AbstractManagementLayer {
         });
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           AuthorizationError: (authorizationError) => {
             res.status(403).body(String(authorizationError));
           },
           _: (internalError) => {
-            console.error(internalError);
             res.status(500).body(String(internalError));
           },
         });
@@ -379,12 +392,13 @@ export class RestManagementLayer extends AbstractManagementLayer {
         res.status(204);
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           AuthorizationError: (authorizationError) => {
             res.status(403).body(String(authorizationError));
           },
           _: (internalError) => {
-            console.error(internalError);
             res.status(500).body(String(internalError));
           },
         });
@@ -409,12 +423,13 @@ export class RestManagementLayer extends AbstractManagementLayer {
         res.status(204);
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           AuthorizationError: (authorizationError) => {
             res.status(403).body(String(authorizationError));
           },
           _: (internalError) => {
-            console.error(internalError);
             res.status(500).body(String(internalError));
           },
         });
@@ -441,6 +456,8 @@ export class RestManagementLayer extends AbstractManagementLayer {
         res.status(200).body(result);
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           AuthorizationError: (authorizationError) => {
             res.status(403).body(String(authorizationError));
@@ -452,7 +469,6 @@ export class RestManagementLayer extends AbstractManagementLayer {
             res.status(409).body(String(unsupportedContentType));
           },
           _: (internalError) => {
-            console.error(internalError);
             res.status(500).body(String(internalError));
           },
         });
@@ -484,12 +500,13 @@ export class RestManagementLayer extends AbstractManagementLayer {
         }
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           AuthorizationError: (authorizationError) => {
             res.status(403).body(String(authorizationError));
           },
           _: (internalError) => {
-            console.error(internalError);
             res.status(500).body(String(internalError));
           },
         });
@@ -521,6 +538,8 @@ export class RestManagementLayer extends AbstractManagementLayer {
         }
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           AuthorizationError: (authorizationError) => {
             res.status(403).body(String(authorizationError));
@@ -529,7 +548,6 @@ export class RestManagementLayer extends AbstractManagementLayer {
             res.status(404).body(String(missingDocumentError));
           },
           _: (internalError) => {
-            console.error(internalError);
             res.status(500).body(String(internalError));
           },
         });
@@ -589,12 +607,13 @@ export class RestManagementLayer extends AbstractManagementLayer {
         res.status(201);
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           AuthorizationError: (authorizationError) => {
             res.status(403).body(String(authorizationError));
           },
           _: (internalError) => {
-            console.error(internalError);
             res.status(500).body(String(internalError));
           },
         });

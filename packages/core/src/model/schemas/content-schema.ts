@@ -49,6 +49,8 @@ export type ContentSchema = {
   fields: FieldSchema[];
 };
 
+export type StoreSchema = ContentSchema & { store: Id };
+
 export function createHiddenCollectionSchema(
   contentSchema: ContentSchema,
   groupFieldSchema: FieldSchema,
@@ -62,6 +64,19 @@ export function createHiddenCollectionSchema(
     variants: contentSchema.variants,
     fields: groupFieldSchema.fields || [],
   };
+}
+
+export function createHiddenStoreSchema(
+  contentSchema: ContentSchema,
+  groupFieldSchema: FieldSchema,
+): StoreSchema {
+  const hiddenCollectionSchema = createHiddenCollectionSchema(contentSchema, groupFieldSchema);
+  return Object.assign(
+    {
+      store: getStore(hiddenCollectionSchema),
+    },
+    hiddenCollectionSchema,
+  );
 }
 
 export function getStore(contentSchema: ContentSchema): Id {

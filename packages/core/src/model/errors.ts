@@ -11,6 +11,7 @@ export abstract class DomainError extends Throwable {
   }
 }
 
+// TODO: create additional error UnknownStoreError
 export class UnknownContentTypeError extends DomainError {
   public readonly _tag = 'UnknownContentTypeError';
 

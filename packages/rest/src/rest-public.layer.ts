@@ -73,9 +73,10 @@ export class RestPublicLayer extends AbstractPublicLayer {
         }
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           _: (internalError) => {
-            console.error(internalError);
             res.status(500).body(String(internalError));
           },
         });
@@ -120,9 +121,10 @@ export class RestPublicLayer extends AbstractPublicLayer {
         res.status(200).body(page);
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           _: (internalError) => {
-            console.error(internalError);
             res.status(500).body(String(internalError));
           },
         });
@@ -153,12 +155,13 @@ export class RestPublicLayer extends AbstractPublicLayer {
         }
       },
       (err) => {
+        console.error(err);
+
         matchError(err, {
           MissingDocumentError: (missingDocumentError) => {
             res.status(404).body(String(missingDocumentError));
           },
           _: (internalError) => {
-            console.error(internalError);
             res.status(500).body(String(internalError));
           },
         });
