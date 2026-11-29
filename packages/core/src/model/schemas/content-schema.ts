@@ -1,4 +1,4 @@
-import { AnyParams } from '../../common';
+import { AnyParams, deepClone } from '../../common';
 import {
   CapabilityReferenceKey,
   DEFAULT_MODULE_NAME,
@@ -37,7 +37,6 @@ export type ContentVariantsSchema = {
   default: Id;
 };
 
-// TODO: extension mechanism for content schema (presets)
 export type ContentSchema = {
   preset: Id;
   name: Id;
@@ -83,4 +82,29 @@ export function getStore(contentSchema: ContentSchema): Id {
   return contentSchema.preset === DEFAULT_MODULE_NAME
     ? contentSchema.name
     : id`${contentSchema.preset}-${contentSchema.name}`;
+}
+
+export function overloadContentSchema(base: ContentSchema, overload: ContentSchema): ContentSchema {
+  const result = deepClone(base);
+
+  result.preset = overload.preset;
+  result.name = overload.name;
+  result.extends = overload.extends;
+  result.label = overload.label ?? result.label;
+  result.description = overload.description ?? result.description;
+  result.type = overload.type;
+  result.variants = overload.variants;
+
+  const fields = new Map(result.fields.map((field) => [field.name, field]));
+
+  for (const field of overload.fields) {
+    fields.set(field.name, {
+      ...fields.get(field.name),
+      ...deepClone(field),
+    });
+  }
+
+  result.fields = Array.from(fields.values());
+
+  return result;
 }

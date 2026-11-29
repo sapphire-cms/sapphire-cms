@@ -50,7 +50,6 @@ export function overloadCmsConfig(base: CmsConfig, overload: CmsConfig): CmsConf
     } else {
       const newModule = deepClone(module);
       result.config.modules.push(newModule);
-      modules.set(module.module, newModule);
     }
   }
 

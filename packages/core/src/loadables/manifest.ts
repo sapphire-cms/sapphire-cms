@@ -20,6 +20,8 @@ const ZPlatformAdapter = z.object({
 
 const ZPreset = z.object({
   name: ZIdSchema,
+  label: z.optional(z.string()),
+  description: z.optional(z.string()),
   schemas: z._default(z.array(z.string()), []),
 });
 

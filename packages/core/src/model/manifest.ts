@@ -19,6 +19,8 @@ export interface PlatformAdapter {
 
 export interface Preset {
   name: Id;
+  label?: string;
+  description?: string;
   schemas: string[];
 }
 

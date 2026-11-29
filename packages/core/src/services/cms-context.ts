@@ -1,4 +1,4 @@
-import { failure, Outcome, program, SyncOutcome, SyncProgram } from 'defectless';
+import { failure, Outcome, program, success, SyncOutcome, SyncProgram } from 'defectless';
 import {
   artifactMap,
   cmsMedia,
@@ -44,6 +44,7 @@ import {
   HydratedFieldSchema,
   IFieldType,
   IFieldValidator,
+  overloadContentSchema,
   PipelineSchema,
   ShaperSchema,
   UnknownContentTypeError,
@@ -75,15 +76,24 @@ export class CmsContext implements AfterInitAware {
   public readonly renderPipelines = new Map<Id, DocumentRenderPipeline>();
   public readonly contentMapRenderPipelines = new Map<Id, ContentMapRenderPipeline>();
 
+  private readonly loadedContentSchemas: Map<CapabilityReferenceKey, ContentSchema>;
+
   constructor(
     public readonly contentLayers: Map<ModuleReferenceKey, ContentLayer<AnyParams>>,
     public readonly renderLayers: Map<ModuleReferenceKey, RenderLayer<AnyParams>>,
     public readonly deliveryLayers: Map<ModuleReferenceKey, DeliveryLayer<AnyParams>>,
     public readonly shaperLayers: Map<ModuleReferenceKey, ShaperLayer<AnyParams>>,
-    private readonly loadedContentSchemas: ContentSchema[],
+    loadedContentSchemas: ContentSchema[],
     private readonly loadedPipelineSchemas: PipelineSchema[],
     private readonly loadedShaperSchemas: ShaperSchema[],
   ) {
+    this.loadedContentSchemas = new Map(
+      loadedContentSchemas.map((schema) => [
+        new CapabilityReference(schema.preset, schema.name).key,
+        schema,
+      ]),
+    );
+
     // Create field types and validators factories
     for (const [moduleRefKey, contentLayer] of contentLayers.entries()) {
       for (const fieldTypeClass of contentLayer.fieldTypeFactories || []) {
@@ -148,13 +158,20 @@ export class CmsContext implements AfterInitAware {
       | UnknownDeliveryLayerError
     > {
       // Create content schemas
-      for (const contentSchema of this.loadedContentSchemas) {
+      const resolvedContentSchemas: ContentSchema[] = [];
+
+      for (const contentSchema of this.loadedContentSchemas.values()) {
+        const resolvedSchema = yield this.resolveContentSchema(contentSchema);
+        resolvedContentSchemas.push(resolvedSchema);
+      }
+
+      for (const contentSchema of resolvedContentSchemas) {
         const hydrated: HydratedContentSchema = yield this.hydrateContentSchema(contentSchema);
         this.publicContentSchemas.set(hydrated.ref.key, hydrated);
         this.storesContentSchemas.set(hydrated.store, hydrated);
       }
 
-      const hiddenCollectionSchemas = this.loadedContentSchemas.flatMap((contentSchema) =>
+      const hiddenCollectionSchemas = resolvedContentSchemas.flatMap((contentSchema) =>
         CmsContext.createHiddenCollectionSchemas(contentSchema),
       );
 
@@ -219,6 +236,23 @@ export class CmsContext implements AfterInitAware {
 
   public get allContentSchemas(): Map<CapabilityReferenceKey, HydratedContentSchema> {
     return new Map([...this.hiddenContentSchemas, ...this.publicContentSchemas]);
+  }
+
+  private resolveContentSchema(
+    contentSchema: ContentSchema,
+  ): SyncOutcome<ContentSchema, UnknownContentTypeError> {
+    if (!contentSchema.extends) {
+      return success(contentSchema);
+    }
+
+    const baseSchema = this.loadedContentSchemas.get(contentSchema.extends);
+    if (!baseSchema) {
+      return failure(new UnknownContentTypeError(contentSchema.extends));
+    }
+
+    return this.resolveContentSchema(baseSchema).map((resolvedBase) =>
+      overloadContentSchema(resolvedBase, contentSchema),
+    );
   }
 
   private createFieldType(

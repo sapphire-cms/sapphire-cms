@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { CmsConfig, deepClone, id, module, overloadCmsConfig } from '../../src';
+import { CmsConfig, id, module, overloadCmsConfig } from '../../src';
 
 test('overloadCmsConfig', () => {
   const baseConfig: CmsConfig = {
@@ -98,13 +98,5 @@ test('overloadCmsConfig', () => {
 
   const result = overloadCmsConfig(baseConfig, overloadConfig);
 
-  const resultExcludingModules = deepClone(result);
-  resultExcludingModules.config.modules = [];
-
-  const expectedExcludingModules = deepClone(expected);
-  expectedExcludingModules.config.modules = [];
-
-  expect(resultExcludingModules).toEqual(expectedExcludingModules);
-  expect(result.config.modules).toHaveLength(expected.config.modules.length);
-  expect(result.config.modules).toEqual(expect.arrayContaining(expected.config.modules));
+  expect(result).toEqual(expected);
 });

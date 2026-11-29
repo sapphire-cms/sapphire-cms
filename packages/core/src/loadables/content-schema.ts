@@ -106,7 +106,6 @@ const ZContentVariantsSchema = z.pipe(
   }),
 );
 
-// TODO: extension mechanism for content schema (presets)
 export const ZContentSchema = z.object({
   preset: z._default(ZIdSchema, DEFAULT_MODULE_NAME),
   name: ZIdSchema,
