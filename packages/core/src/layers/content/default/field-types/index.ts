@@ -1,4 +1,6 @@
 export * from './check';
+export * from './date';
+export * from './date-time';
 export * from './group';
 export * from './media';
 export * from './number';
@@ -6,3 +8,5 @@ export * from './reference';
 export * from './rich-text';
 export * from './tag';
 export * from './text';
+export * from './time';
+export * from './url';

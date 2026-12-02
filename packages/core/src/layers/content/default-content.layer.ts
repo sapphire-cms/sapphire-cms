@@ -12,15 +12,14 @@ import {
   RichText,
   Tag,
   Text,
+  Date,
+  DateTime,
+  Time,
+  Url,
+  Length,
+  Pattern,
 } from './default';
 
-/**
- * TODO: remaining types to define
- *   LOCAL_DATE = 'local-date',
- *   LOCAL_TIME = 'local-time',
- *   ISO_DATE_TIME = 'iso-date-time',
- *   URL = 'url
- */
 export class DefaultContentLayer implements ContentLayer {
   public readonly fieldTypeFactories = [
     Text,
@@ -31,6 +30,17 @@ export class DefaultContentLayer implements ContentLayer {
     Reference,
     Group,
     Media,
+    Date,
+    DateTime,
+    Time,
+    Url,
   ];
-  public readonly fieldValueValidatorFactories = [Required, Integer, Positive, Between];
+  public readonly fieldValueValidatorFactories = [
+    Required,
+    Integer,
+    Positive,
+    Between,
+    Length,
+    Pattern,
+  ];
 }

@@ -7,11 +7,13 @@ import { SapphireFieldValidator } from '../../fields-validation';
   params: [
     {
       name: 'min',
+      required: true,
       description: 'Minimal value (inclusive).',
       type: 'number',
     },
     {
       name: 'max',
+      required: true,
       description: 'Maximum value (inclusive).',
       type: 'number',
     },
