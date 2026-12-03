@@ -4,6 +4,7 @@ import {
   BootstrapError,
   BootstrapLayer,
   CmsConfig,
+  concatErrors,
   ContentSchema,
   Manifest,
   Option,
@@ -94,7 +95,10 @@ export default class NodeBootstrapLayer implements BootstrapLayer<NodeModulePara
   }
 
   public getContentSchemas(): Outcome<ContentSchema[], BootstrapError> {
-    return program(function* (): Program<ContentSchema[], FsError | YamlParsingError> {
+    return program(function* (): Program<
+      ContentSchema[],
+      FsError | YamlParsingError | BootstrapError
+    > {
       yield ensureDirectory(this.workPaths.schemasDir);
       const entries: Dirent[] = yield listDirectoryEntries(this.workPaths.schemasDir, true);
       const contentSchemasFiles = entries
@@ -103,15 +107,17 @@ export default class NodeBootstrapLayer implements BootstrapLayer<NodeModulePara
         .map((entry) => path.join(entry.parentPath, entry.name));
       const loadingTasks = contentSchemasFiles.map((file) => loadYaml(file, ZContentSchema));
 
-      return Outcome.all(loadingTasks).mapFailure((errors) => {
-        // TODO: find a cleaner solution. Do not swallow the errors
-        return errors.filter((error) => !!error)[0];
-      });
-    }, this).mapFailure((err) => err.wrapIn(BootstrapError));
+      return Outcome.all(loadingTasks).mapFailure((errors) => concatErrors(errors, BootstrapError));
+    }, this).mapFailure((err) =>
+      err instanceof BootstrapError ? err : err.wrapIn(BootstrapError),
+    );
   }
 
   public getPipelineSchemas(): Outcome<PipelineSchema[], BootstrapError> {
-    return program(function* (): Program<PipelineSchema[], FsError | YamlParsingError> {
+    return program(function* (): Program<
+      PipelineSchema[],
+      FsError | YamlParsingError | BootstrapError
+    > {
       yield ensureDirectory(this.workPaths.pipelinesDir);
       const entries: Dirent[] = yield listDirectoryEntries(this.workPaths.pipelinesDir, true);
       const pipelineFiles = entries
@@ -120,15 +126,17 @@ export default class NodeBootstrapLayer implements BootstrapLayer<NodeModulePara
         .map((entry) => path.join(entry.parentPath, entry.name));
       const loadingTasks = pipelineFiles.map((file) => loadYaml(file, ZPipelineSchema));
 
-      return Outcome.all(loadingTasks).mapFailure((errors) => {
-        // TODO: find a cleaner solution. Do not swallow the errors
-        return errors.filter((error) => !!error)[0];
-      });
-    }, this).mapFailure((err) => err.wrapIn(BootstrapError));
+      return Outcome.all(loadingTasks).mapFailure((errors) => concatErrors(errors, BootstrapError));
+    }, this).mapFailure((err) =>
+      err instanceof BootstrapError ? err : err.wrapIn(BootstrapError),
+    );
   }
 
   public getShaperSchemas(): Outcome<ShaperSchema[], BootstrapError> {
-    return program(function* (): Program<ShaperSchema[], FsError | YamlParsingError> {
+    return program(function* (): Program<
+      ShaperSchema[],
+      FsError | YamlParsingError | BootstrapError
+    > {
       yield ensureDirectory(this.workPaths.shapersDir);
       const entries: Dirent[] = yield listDirectoryEntries(this.workPaths.shapersDir, true);
       const pipelineFiles = entries
@@ -137,11 +145,10 @@ export default class NodeBootstrapLayer implements BootstrapLayer<NodeModulePara
         .map((entry) => path.join(entry.parentPath, entry.name));
       const loadingTasks = pipelineFiles.map((file) => loadYaml(file, ZShaperSchema));
 
-      return Outcome.all(loadingTasks).mapFailure((errors) => {
-        // TODO: find a cleaner solution. Do not swallow the errors
-        return errors.filter((error) => !!error)[0];
-      });
-    }, this).mapFailure((err) => err.wrapIn(BootstrapError));
+      return Outcome.all(loadingTasks).mapFailure((errors) => concatErrors(errors, BootstrapError));
+    }, this).mapFailure((err) =>
+      err instanceof BootstrapError ? err : err.wrapIn(BootstrapError),
+    );
   }
 
   public getWebModules(): Outcome<WebModule[], BootstrapError> {
@@ -232,12 +239,7 @@ export default class NodeBootstrapLayer implements BootstrapLayer<NodeModulePara
         );
       })
       .map(() => {})
-      .mapFailure((installErrors) => {
-        const definedErrors = installErrors.filter((error) => !!error) as BootstrapError[];
-        const message = definedErrors.map((error) => error.message).join('\n');
-        const causes = definedErrors.map((error) => error?.cause).filter((cause) => !!cause);
-        return new BootstrapError(message, causes);
-      });
+      .mapFailure((installErrors) => concatErrors(installErrors, BootstrapError));
   }
 
   public removePackages(packageNames: string[]): Outcome<void, BootstrapError> {
@@ -263,12 +265,7 @@ export default class NodeBootstrapLayer implements BootstrapLayer<NodeModulePara
         );
       })
       .map(() => {})
-      .mapFailure((uninstallErrors) => {
-        const definedErrors = uninstallErrors.filter((error) => !!error);
-        const message = definedErrors.map((error) => error!.message).join('\n');
-        const causes = definedErrors.map((error) => error?.cause).filter((cause) => !!cause);
-        return new BootstrapError(message, causes);
-      });
+      .mapFailure((uninstallErrors) => concatErrors(uninstallErrors, BootstrapError));
   }
 
   private static loadModulesFromManifest(
@@ -280,10 +277,9 @@ export default class NodeBootstrapLayer implements BootstrapLayer<NodeModulePara
       const loadTasks = manifest.modules
         .map((modulePath) => path.resolve(manifestDir, modulePath))
         .map((moduleFile) => loadModuleFromFile(moduleFile));
-      return Outcome.all(loadTasks).mapFailure((errors) => {
-        // TODO: find a cleaner solution. Do not swallow the errors
-        return errors.filter((error) => !!error)[0];
-      });
+      return Outcome.all(loadTasks).mapFailure((errors) =>
+        concatErrors(errors, ModuleLoadingError),
+      );
     });
   }
 }

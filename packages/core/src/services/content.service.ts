@@ -1,6 +1,6 @@
 import { failure, Outcome, Program, program, success } from 'defectless';
 import { inject, singleton } from 'tsyringe';
-import { AnyParams, deepClone, matchError, Option } from '../common';
+import { AnyParams, concatErrors, deepClone, matchError, Option } from '../common';
 import {
   AfterInitAware,
   asId,
@@ -106,8 +106,8 @@ export class ContentService implements AfterInitAware {
           .get(transactionId)!
           .map((docRef) => this.publishDocument(docRef));
         this.toPublish.delete(transactionId);
-        return Outcome.all(publishTasks).mapFailure(
-          (errors) => new PersistenceError('Failed to auto-publish documents', errors),
+        return Outcome.all(publishTasks).mapFailure((errors) =>
+          concatErrors(errors, PersistenceError),
         );
       });
     });
@@ -138,13 +138,7 @@ export class ContentService implements AfterInitAware {
 
     return Outcome.all(tasks)
       .map(() => {})
-      .mapFailure((errors: (PersistenceError | undefined)[]) => {
-        const message = errors
-          .filter((error) => !!error)
-          .map((error) => error!.message)
-          .join('\n');
-        return new PersistenceError(message);
-      });
+      .mapFailure((errors) => concatErrors(errors, PersistenceError));
   }
 
   public listDocuments(

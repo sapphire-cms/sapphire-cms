@@ -1,6 +1,7 @@
 import * as path from 'path';
 import {
   Artifact,
+  concatErrors,
   DeliveredArtifact,
   DeliveryError,
   DeliveryLayer,
@@ -20,8 +21,8 @@ export default class NodeDeliveryLayer implements DeliveryLayer<NodeModuleParams
 
   public deliverArtefacts(artifacts: Artifact[]): Outcome<DeliveredArtifact[], DeliveryError> {
     const deliveredArtifacts = artifacts.map((artifact) => this.deliverArtefact(artifact));
-    return Outcome.all(deliveredArtifacts).mapFailure(
-      (deliveryErrors) => new DeliveryError('Failed to deliver some of artifacts', deliveryErrors),
+    return Outcome.all(deliveredArtifacts).mapFailure((deliveryErrors) =>
+      concatErrors(deliveryErrors, DeliveryError),
     );
   }
 

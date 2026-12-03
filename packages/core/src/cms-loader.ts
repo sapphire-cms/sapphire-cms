@@ -1,5 +1,5 @@
 import { failure, Outcome, Program, program, success, SyncOutcome } from 'defectless';
-import { AnyParams, interpolate } from './common';
+import { AnyParams, concatErrors, interpolate } from './common';
 import {
   BaseLayerType,
   BootstrapError,
@@ -352,12 +352,7 @@ export class CmsLoader {
           shaperSchemas,
         );
       })
-      .mapFailure((errors) => {
-        const definedErrors = errors.filter((error) => !!error) as BootstrapError[];
-        const message = definedErrors.map((error) => error.message).join('\n');
-        const causes = definedErrors.map((error) => error?.cause).filter((cause) => !!cause);
-        return new BootstrapError(message, causes);
-      });
+      .mapFailure((errors) => concatErrors(errors, BootstrapError));
   }
 
   private static modulesOfPluggableLayers(

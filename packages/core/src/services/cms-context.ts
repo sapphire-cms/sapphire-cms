@@ -8,7 +8,7 @@ import {
   storeMap,
   variantMap,
 } from '../cms-stores';
-import { AnyParams } from '../common';
+import { AnyParams, concatErrors } from '../common';
 import {
   AfterInitAware,
   asId,
@@ -326,13 +326,7 @@ export class CmsContext implements AfterInitAware {
           fields: fields,
         };
       })
-      .mapFailure((errors) => {
-        const message = errors
-          .filter((error) => !!error)
-          .map((error) => error?.message)
-          .join('\n');
-        return new CoreCmsError(message);
-      });
+      .mapFailure((errors) => concatErrors(errors, CoreCmsError));
   }
 
   private hydrateFieldSchema(

@@ -8,7 +8,7 @@ import {
   StoreMapDocument,
   VariantMapDocument,
 } from '../cms-stores';
-import { AnyParams, Option } from '../common';
+import { AnyParams, concatErrors, Option } from '../common';
 import { DI_TOKENS, DocumentReference, PersistenceError } from '../kernel';
 import { PersistenceLayer } from '../layers';
 import {
@@ -359,13 +359,7 @@ export class ContentMapService {
           .filter((option) => Option.isSome(option))
           .map((option) => option.value as unknown as Document<T>),
       )
-      .mapFailure((errors: (PersistenceError | undefined)[]) => {
-        const message = errors
-          .filter((error) => !!error)
-          .map((error) => error!.message)
-          .join('\n');
-        return new PersistenceError(message);
-      });
+      .mapFailure((errors) => concatErrors(errors, PersistenceError));
   }
 
   private static parseIndex(input: string[]): {

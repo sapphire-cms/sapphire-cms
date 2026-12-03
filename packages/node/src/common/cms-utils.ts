@@ -1,6 +1,6 @@
 import { Dirent } from 'fs';
 import * as path from 'path';
-import { Option, SapphireModuleClass } from '@sapphire-cms/core';
+import { concatErrors, Option, SapphireModuleClass } from '@sapphire-cms/core';
 import { Outcome, Program, program } from 'defectless';
 import { FsError, ModuleLoadingError } from './errors';
 import { listDirectoryEntries } from './fs-utils';
@@ -24,10 +24,7 @@ export function findSapphireModulesManifestFiles(
           .map((sub) => path.join(fullEntryPath, sub.name, 'sapphire-cms.manifest'))
           .map((manifestFilename) => findYamlFile(manifestFilename));
         const foundManifests: Option<string>[] = yield Outcome.all(findManifestsTasks).mapFailure(
-          (errors) => {
-            // TODO: find a cleaner solution. Do not swallow the errors
-            return errors.filter((error) => !!error)[0];
-          },
+          (errors) => concatErrors(errors, FsError),
         );
         foundManifests
           .filter((option) => Option.isSome(option))

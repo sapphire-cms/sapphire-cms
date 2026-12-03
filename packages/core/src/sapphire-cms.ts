@@ -1,6 +1,6 @@
 import { failure, Outcome, Program, program } from 'defectless';
 import { container, InjectionToken } from 'tsyringe';
-import { AnyParams } from './common';
+import { AnyParams, concatErrors } from './common';
 import {
   AfterInitAware,
   AfterPortsBoundAware,
@@ -160,7 +160,7 @@ export class SapphireCms {
 
     return Outcome.all(tasks)
       .map(() => {})
-      .mapFailure(SapphireCms.concatErrors);
+      .mapFailure((errors) => concatErrors(errors, CoreCmsError));
   }
 
   private runAfterPortsBoundHooks(): Outcome<void, CoreCmsError> {
@@ -170,7 +170,7 @@ export class SapphireCms {
 
     return Outcome.all(tasks)
       .map(() => {})
-      .mapFailure(SapphireCms.concatErrors);
+      .mapFailure((errors) => concatErrors(errors, CoreCmsError));
   }
 
   private instantiateServices(): Outcome<void, CoreCmsError> {
@@ -181,7 +181,7 @@ export class SapphireCms {
 
     return Outcome.all(tasks)
       .map(() => {})
-      .mapFailure(SapphireCms.concatErrors);
+      .mapFailure((errors) => concatErrors(errors, CoreCmsError));
   }
 
   private listenOnHaltEvent(adminLayer: AdminLayer): Outcome<void, PortError> {
@@ -218,13 +218,5 @@ export class SapphireCms {
     }
 
     return platform.supportedFrameworks.includes(httpLayer.framework);
-  }
-
-  private static concatErrors(errors: unknown[]): CoreCmsError {
-    const message = errors
-      .filter((error) => !!error)
-      .map((error) => String(error))
-      .join('\n');
-    return new CoreCmsError(message);
   }
 }

@@ -1,7 +1,7 @@
 import { Outcome } from 'defectless';
 import { inject, singleton } from 'tsyringe';
 import * as packageJson from '../../package.json';
-import { Option } from '../common';
+import { concatErrors, Option } from '../common';
 import { DeliveryError, PersistenceError, RenderError, ShaperError } from '../kernel';
 import {
   ArtifactMap,
@@ -52,10 +52,7 @@ export class RenderService {
 
     return Outcome.all([...renderTasks])
       .map(() => {})
-      .mapFailure((errors) => {
-        // TODO: find a cleaner solution. Do not swallow the errors
-        return errors.filter((error) => !!error)[0];
-      });
+      .mapFailure((errors) => concatErrors(errors, RenderError));
   }
 
   public renderContentMap(
@@ -67,10 +64,7 @@ export class RenderService {
 
     return Outcome.all([...renderTasks])
       .map(() => {})
-      .mapFailure((errors) => {
-        // TODO: find a cleaner solution. Do not swallow the errors
-        return errors.filter((error) => !!error)[0];
-      });
+      .mapFailure((errors) => concatErrors(errors, RenderError));
   }
 
   private updateContentMap(
