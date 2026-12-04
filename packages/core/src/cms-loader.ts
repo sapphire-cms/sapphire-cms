@@ -1,8 +1,9 @@
-import { failure, Outcome, Program, program, success, SyncOutcome } from 'defectless';
-import { AnyParams, concatErrors, interpolate } from './common';
+import { failure, Outcome, Program, program, success, SyncOutcome, SyncProgram } from 'defectless';
+import { AnyParams, interpolate } from './common';
 import {
   BaseLayerType,
   BootstrapError,
+  CapabilityReference,
   DEFAULT_MODULE_NAME,
   DEFAULT_MODULE_REF,
   Env,
@@ -22,6 +23,7 @@ import {
   DefaultModule,
   DeliveryLayer,
   loadCmsConfig,
+  LoadedPreset,
   ManagementLayer,
   MediaLayer,
   ModuleFactory,
@@ -138,7 +140,7 @@ export class CmsLoader {
       bootstrapLayer = success(this.systemBootstrap);
     } else if (ModuleReference.isModuleRef(bootstrap)) {
       // Load from named module
-      const moduleName = ModuleReference.parse(bootstrap).module;
+      const moduleName = ModuleReference.safeParse(bootstrap).module;
       const moduleFactory = this.moduleFactories.get(moduleName);
       if (!moduleFactory) {
         return failure(new BootstrapError(`Unknown module: "${moduleName}"`));
@@ -174,7 +176,7 @@ export class CmsLoader {
 
     if (configLayer && ModuleReference.isModuleRef(configLayer) && configLayer != '@default') {
       // Load from named module
-      const moduleName = ModuleReference.parse(configLayer).module;
+      const moduleName = ModuleReference.safeParse(configLayer).module;
       const moduleFactory = this.moduleFactories.get(moduleName);
       if (!moduleFactory) {
         return failure(new BootstrapError(`Unknown module: "${moduleName}"`));
@@ -210,7 +212,7 @@ export class CmsLoader {
 
     if (configLayer && ModuleReference.isModuleRef(configLayer)) {
       // Load from named module
-      const moduleName = ModuleReference.parse(configLayer).module;
+      const moduleName = ModuleReference.safeParse(configLayer).module;
       const moduleFactory = this.moduleFactories.get(moduleName);
       if (!moduleFactory) {
         return failure(new BootstrapError(`Unknown module: "${moduleName}"`));
@@ -242,7 +244,7 @@ export class CmsLoader {
 
   private createPluggableLayers<L extends Layer<AnyParams>>(
     layerType: PluggableLayerType,
-  ): Map<ModuleReferenceKey, L> {
+  ): SyncOutcome<Map<ModuleReferenceKey, L>, BootstrapError> {
     const allLayers = new Map<ModuleReferenceKey, L>();
 
     // Check default module for the layer
@@ -251,26 +253,17 @@ export class CmsLoader {
       allLayers.set(DEFAULT_MODULE_REF.key, defaultLayer);
     }
 
-    for (const moduleFactory of this.moduleFactories.values()) {
-      if (moduleFactory.providesLayer(layerType)) {
-        const ref = new ModuleReference(moduleFactory.name);
-        this.getLayerFromModule<L>(moduleFactory, layerType).matchSync(
-          (layer) => {
-            allLayers.set(ref.key, layer);
-          },
-          (err) =>
-            console.warn(
-              `Failed to instantiate ${layerType} layer from module ${moduleFactory.name}`,
-              err,
-            ),
-          (defect) => {
-            console.error(defect);
-          },
-        );
+    return program(function* (): SyncProgram<Map<ModuleReferenceKey, L>, BootstrapError> {
+      for (const moduleFactory of this.moduleFactories.values()) {
+        if (moduleFactory.providesLayer(layerType)) {
+          const ref = new ModuleReference(moduleFactory.name);
+          const layer: L = yield this.getLayerFromModule<L>(moduleFactory, layerType);
+          allLayers.set(ref.key, layer);
+        }
       }
-    }
 
-    return allLayers;
+      return allLayers;
+    }, this);
   }
 
   private getLayerFromModule<L extends Layer<AnyParams>>(
@@ -306,53 +299,57 @@ export class CmsLoader {
   private loadCmsContext(
     bootstrapLayer: BootstrapLayer<AnyParams>,
   ): Outcome<CmsContext, BootstrapError> {
-    const contentLayers = this.createPluggableLayers<ContentLayer<AnyParams>>(
-      PluggableLayerType.CONTENT,
-    );
-    const renderLayers = this.createPluggableLayers<RenderLayer<AnyParams>>(
-      PluggableLayerType.RENDER,
-    );
-    const deliveryLayers = this.createPluggableLayers<DeliveryLayer<AnyParams>>(
-      PluggableLayerType.DELIVERY,
-    );
-    const shaperLayers = this.createPluggableLayers<ShaperLayer<AnyParams>>(
-      PluggableLayerType.SHAPER,
-    );
+    return program(function* (): Program<CmsContext, BootstrapError> {
+      // Create pluggable layers
+      const contentLayers: Map<
+        ModuleReferenceKey,
+        ContentLayer<AnyParams>
+      > = yield this.createPluggableLayers<ContentLayer<AnyParams>>(PluggableLayerType.CONTENT);
+      const renderLayers: Map<
+        ModuleReferenceKey,
+        RenderLayer<AnyParams>
+      > = yield this.createPluggableLayers<RenderLayer<AnyParams>>(PluggableLayerType.RENDER);
+      const deliveryLayers: Map<
+        ModuleReferenceKey,
+        DeliveryLayer<AnyParams>
+      > = yield this.createPluggableLayers<DeliveryLayer<AnyParams>>(PluggableLayerType.DELIVERY);
+      const shaperLayers: Map<
+        ModuleReferenceKey,
+        ShaperLayer<AnyParams>
+      > = yield this.createPluggableLayers<ShaperLayer<AnyParams>>(PluggableLayerType.SHAPER);
 
-    return Outcome.all([
-      bootstrapLayer.getContentSchemas(),
-      bootstrapLayer.getPresets(),
-      bootstrapLayer.getPipelineSchemas(),
-      bootstrapLayer.getShaperSchemas(),
-    ])
-      .map(([contentSchemas, presets, pipelineSchemas, shaperSchemas]) => {
-        const loadedContentSchemas: ContentSchema[] = [...contentSchemas];
+      // Load schemas
+      const contentSchemas: ContentSchema[] = yield bootstrapLayer.getContentSchemas();
+      const presets: LoadedPreset[] = yield bootstrapLayer.getPresets();
+      const pipelineSchemas: PipelineSchema[] = yield bootstrapLayer.getPipelineSchemas();
+      const shaperSchemas: ShaperSchema[] = yield bootstrapLayer.getShaperSchemas();
 
-        for (const preset of presets) {
-          for (const contentSchema of preset.schemas) {
-            contentSchema.preset = preset.name;
-            loadedContentSchemas.push(contentSchema);
-          }
+      const loadedContentSchemas: ContentSchema[] = [...contentSchemas];
+
+      for (const preset of presets) {
+        for (const contentSchema of preset.schemas) {
+          contentSchema.preset = preset.name;
+          loadedContentSchemas.push(contentSchema);
         }
+      }
 
-        // Find all used pluggable modules
-        CmsLoader.modulesOfPluggableLayers(
-          loadedContentSchemas,
-          pipelineSchemas,
-          shaperSchemas,
-        ).forEach((module) => this.usedModules.add(module));
+      // Find all used pluggable modules
+      CmsLoader.modulesOfPluggableLayers(
+        loadedContentSchemas,
+        pipelineSchemas,
+        shaperSchemas,
+      ).forEach((module) => this.usedModules.add(module));
 
-        return new CmsContext(
-          contentLayers,
-          renderLayers,
-          deliveryLayers,
-          shaperLayers,
-          loadedContentSchemas,
-          pipelineSchemas,
-          shaperSchemas,
-        );
-      })
-      .mapFailure((errors) => concatErrors(errors, BootstrapError));
+      return new CmsContext(
+        contentLayers,
+        renderLayers,
+        deliveryLayers,
+        shaperLayers,
+        loadedContentSchemas,
+        pipelineSchemas,
+        shaperSchemas,
+      );
+    }, this);
   }
 
   private static modulesOfPluggableLayers(
@@ -400,9 +397,9 @@ export class CmsLoader {
   private static modulesFromFieldSchema(fieldSchema: FieldSchema): Set<Id> {
     const modules = new Set<Id>();
 
-    const moduleRef = ModuleReference.parse(fieldSchema.type.name);
-    if (moduleRef.module != DEFAULT_MODULE_NAME) {
-      modules.add(moduleRef.module);
+    const capabilityRef = CapabilityReference.safeParse(fieldSchema.type.name);
+    if (capabilityRef.module != DEFAULT_MODULE_NAME) {
+      modules.add(capabilityRef.module);
     }
 
     for (const subField of fieldSchema.fields) {
@@ -415,14 +412,14 @@ export class CmsLoader {
   private static modulesFromPipelineSchema(pipelineSchema: PipelineSchema): Set<Id> {
     const modules = new Set<Id>();
 
-    const targetModuleRef = ModuleReference.parse(pipelineSchema.target);
+    const targetModuleRef = ModuleReference.safeParse(pipelineSchema.target);
     if (targetModuleRef.module != DEFAULT_MODULE_NAME) {
       modules.add(targetModuleRef.module);
     }
 
-    const renderModuleRef = ModuleReference.parse(pipelineSchema.render.name);
-    if (renderModuleRef.module != DEFAULT_MODULE_NAME) {
-      modules.add(renderModuleRef.module);
+    const renderCapabilityRef = CapabilityReference.safeParse(pipelineSchema.render.name);
+    if (renderCapabilityRef.module != DEFAULT_MODULE_NAME) {
+      modules.add(renderCapabilityRef.module);
     }
 
     return modules;
@@ -433,9 +430,9 @@ export class CmsLoader {
 
     for (const field of shaperSchema.fields) {
       for (const shaper of field.shapers) {
-        const shaperModuleRef = ModuleReference.parse(shaper.fieldShaper);
-        if (shaperModuleRef.module != DEFAULT_MODULE_NAME) {
-          modules.add(shaperModuleRef.module);
+        const shaperCapabilityRef = CapabilityReference.safeParse(shaper.fieldShaper);
+        if (shaperCapabilityRef.module != DEFAULT_MODULE_NAME) {
+          modules.add(shaperCapabilityRef.module);
         }
       }
     }
@@ -443,6 +440,7 @@ export class CmsLoader {
     return modules;
   }
 
+  // TODO: move together with CmsConfig
   private static [_interpolateModulesConfig](
     configMap: ModulesConfigMap,
     env: Env,

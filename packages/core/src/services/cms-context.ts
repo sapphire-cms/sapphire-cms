@@ -15,6 +15,7 @@ import {
   capability,
   CapabilityReference,
   CapabilityReferenceKey,
+  CapabilityReferenceParsingError,
   CoreCmsError,
   DEFAULT_MODULE_NAME,
   DEFAULT_MODULE_REF,
@@ -98,7 +99,7 @@ export class CmsContext implements AfterInitAware {
     for (const [moduleRefKey, contentLayer] of contentLayers.entries()) {
       for (const fieldTypeClass of contentLayer.fieldTypeFactories || []) {
         const fieldTypeFactory = new FieldTypeFactory(
-          ModuleReference.parse(moduleRefKey),
+          ModuleReference.safeParse(moduleRefKey),
           fieldTypeClass,
         );
         this.fieldTypeFactories.set(fieldTypeFactory.ref.key, fieldTypeFactory);
@@ -106,7 +107,7 @@ export class CmsContext implements AfterInitAware {
 
       for (const fieldValidatorClass of contentLayer.fieldValueValidatorFactories || []) {
         const fieldValidatorFactory = new FieldValidatorFactory(
-          ModuleReference.parse(moduleRefKey),
+          ModuleReference.safeParse(moduleRefKey),
           fieldValidatorClass,
         );
         this.fieldValidatorFactories.set(fieldValidatorFactory.ref.key, fieldValidatorFactory);
@@ -114,7 +115,7 @@ export class CmsContext implements AfterInitAware {
     }
 
     for (const [moduleRefKey, shaperLayer] of shaperLayers.entries()) {
-      const moduleRef = ModuleReference.parse(moduleRefKey);
+      const moduleRef = ModuleReference.safeParse(moduleRefKey);
 
       // Create field shaper factories
       for (const fieldShaperClass of shaperLayer.fieldShaperFactories) {
@@ -130,7 +131,7 @@ export class CmsContext implements AfterInitAware {
 
     // Create renderer factories
     for (const [moduleRefKey, renderLayer] of renderLayers.entries()) {
-      const moduleRef = ModuleReference.parse(moduleRefKey);
+      const moduleRef = ModuleReference.safeParse(moduleRefKey);
 
       for (const rendererClass of renderLayer.rendererFactories || []) {
         const rendererFactory = new RendererFactory(moduleRef, rendererClass);
@@ -258,34 +259,43 @@ export class CmsContext implements AfterInitAware {
   private createFieldType(
     contentSchema: ContentSchema,
     fieldSchema: FieldSchema,
-  ): SyncOutcome<IFieldType, UnknownFieldTypeError | CoreCmsError> {
-    const typeFactory = this.fieldTypeFactories.get(fieldSchema.type.name);
-
-    let params: AnyParams;
-
-    if (fieldSchema.type.name === 'group') {
-      params = {
-        'hidden-collection': makeHiddenCollectionName(contentSchema.name, fieldSchema.name),
-      };
-    } else if (fieldSchema.type.name === 'reference') {
-      let storeRef = CapabilityReference.parse(fieldSchema.type.params['store'] as string);
-      if (storeRef.module === DEFAULT_MODULE_NAME) {
-        storeRef = new CapabilityReference(contentSchema.preset, storeRef.capability);
+  ): SyncOutcome<
+    IFieldType,
+    UnknownFieldTypeError | CapabilityReferenceParsingError | CoreCmsError
+  > {
+    return program(function* (): SyncProgram<
+      IFieldType,
+      UnknownFieldTypeError | CapabilityReferenceParsingError | CoreCmsError
+    > {
+      const typeFactory = this.fieldTypeFactories.get(fieldSchema.type.name);
+      if (!typeFactory) {
+        return failure(new UnknownFieldTypeError(fieldSchema.type.name));
       }
 
-      params = {
-        store: storeRef.key,
-      };
-    } else {
-      params = fieldSchema.type.params;
-    }
+      let params: AnyParams;
 
-    return typeFactory
-      ? Outcome.fromSupplier(
-          () => typeFactory.instance(params),
-          (err) => new CoreCmsError(`Failed to instantiate field type ${typeFactory.ref}`, err),
-        )
-      : failure(new UnknownFieldTypeError(fieldSchema.type.name));
+      if (fieldSchema.type.name === 'group') {
+        params = {
+          'hidden-collection': makeHiddenCollectionName(contentSchema.name, fieldSchema.name),
+        };
+      } else if (fieldSchema.type.name === 'reference') {
+        let storeRef = yield CapabilityReference.parse(fieldSchema.type.params['store'] as string);
+        if (storeRef.module === DEFAULT_MODULE_NAME) {
+          storeRef = new CapabilityReference(contentSchema.preset, storeRef.capability);
+        }
+
+        params = {
+          store: storeRef.key,
+        };
+      } else {
+        params = fieldSchema.type.params;
+      }
+
+      return Outcome.fromSupplier(
+        () => typeFactory.instance(params),
+        (err) => new CoreCmsError(`Failed to instantiate field type ${typeFactory.ref}`, err),
+      );
+    }, this);
   }
 
   private createFieldValidator(
@@ -316,7 +326,7 @@ export class CmsContext implements AfterInitAware {
           ref: new CapabilityReference(contentSchema.preset, contentSchema.name),
           dry: contentSchema,
           extends: contentSchema.extends
-            ? CapabilityReference.parse(contentSchema.extends)
+            ? CapabilityReference.safeParse(contentSchema.extends)
             : undefined,
           store: getStore(contentSchema),
           label: contentSchema.label,
@@ -334,11 +344,17 @@ export class CmsContext implements AfterInitAware {
     fieldSchema: FieldSchema,
   ): SyncOutcome<
     HydratedFieldSchema,
-    UnknownFieldTypeError | UnknownFieldValidatorError | CoreCmsError
+    | UnknownFieldTypeError
+    | UnknownFieldValidatorError
+    | CapabilityReferenceParsingError
+    | CoreCmsError
   > {
     return program(function* (): SyncProgram<
       HydratedFieldSchema,
-      UnknownFieldTypeError | UnknownFieldValidatorError | CoreCmsError
+      | UnknownFieldTypeError
+      | UnknownFieldValidatorError
+      | CapabilityReferenceParsingError
+      | CoreCmsError
     > {
       const fieldType: IFieldType = yield this.createFieldType(contentSchema, fieldSchema);
 

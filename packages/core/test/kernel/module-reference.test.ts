@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { ModuleReference } from '../../src';
+import { ModuleReference, module } from '../../src';
 
 test.each([
   { input: '@codegen', valid: true },
@@ -14,9 +14,9 @@ test.each([
 });
 
 test.each([
-  { ref: '@codegen', module: 'codegen' },
-  { ref: '@default', module: 'default' },
-])('parse $ref', ({ ref, module }) => {
-  const moduleRef = ModuleReference.parse(ref);
+  { ref: module`@codegen`, module: 'codegen' },
+  { ref: module`@default`, module: 'default' },
+])('safeParse $ref', ({ ref, module }) => {
+  const moduleRef = ModuleReference.safeParse(ref);
   expect(moduleRef.module).toStrictEqual(module);
 });

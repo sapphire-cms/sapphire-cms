@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { id, CapabilityReference } from '../../src';
+import { id, CapabilityReference, capability } from '../../src';
 
 test.each([
   { input: '@codegen', valid: false },
@@ -23,11 +23,11 @@ test.each([
 });
 
 test.each([
-  { ref: '@codegen/kotlin', module: 'codegen', capability: 'kotlin' },
-  { ref: '@default/json', module: 'default', capability: 'json' },
-  { ref: 'json', module: 'default', capability: 'json' },
-])('parse $ref', ({ ref, module, capability }) => {
-  const moduleRef = CapabilityReference.parse(ref);
+  { ref: capability`@codegen/kotlin`, module: 'codegen', capability: 'kotlin' },
+  { ref: capability`@default/json`, module: 'default', capability: 'json' },
+  { ref: capability`json`, module: 'default', capability: 'json' },
+])('safeParse $ref', ({ ref, module, capability }) => {
+  const moduleRef = CapabilityReference.safeParse(ref);
   expect(moduleRef.module).toStrictEqual(module);
   expect(moduleRef.capability).toStrictEqual(capability);
 });

@@ -1,8 +1,17 @@
-import { ValidationResult, Validator } from '../common';
+import { failure, success, SyncOutcome } from 'defectless';
+import { Throwable, ValidationResult, Validator } from '../common';
 import { asId, Id, idValidator } from './id';
 import { DEFAULT_MODULE_NAME } from './module-reference';
 
 export type CapabilityReferenceKey = string & { __brand: 'CapabilityReference' };
+
+export class CapabilityReferenceParsingError extends Throwable {
+  public readonly _tag = 'CapabilityReferenceParsingError';
+
+  constructor(str: string) {
+    super(`Failed to parse capability reference from string '${str}'.`);
+  }
+}
 
 export function asCapability(value: string): CapabilityReferenceKey {
   return value as CapabilityReferenceKey;
@@ -16,15 +25,23 @@ export function capability(
 }
 
 export class CapabilityReference {
-  public static parse(str: string): CapabilityReference {
-    if (str.startsWith('@')) {
+  public static parse(
+    str: string,
+  ): SyncOutcome<CapabilityReference, CapabilityReferenceParsingError> {
+    return CapabilityReference.isCapabilityRef(str)
+      ? success(CapabilityReference.safeParse(str))
+      : failure(new CapabilityReferenceParsingError(str));
+  }
+
+  public static safeParse(key: CapabilityReferenceKey): CapabilityReference {
+    if (key.startsWith('@')) {
       // Reference from plugged module
-      const raw = str.slice(1);
+      const raw = key.slice(1);
       const [module, capability] = raw.split('/');
       return new CapabilityReference(asId(module), asId(capability));
     } else {
       // Reference from default module
-      return new CapabilityReference(DEFAULT_MODULE_NAME, asId(str));
+      return new CapabilityReference(DEFAULT_MODULE_NAME, asId(key));
     }
   }
 

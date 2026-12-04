@@ -1,10 +1,19 @@
-import { ValidationResult, Validator } from '../common';
+import { failure, success, SyncOutcome } from 'defectless';
+import { Throwable, ValidationResult, Validator } from '../common';
 import { CapabilityReference } from './capability-reference';
 import { asId, id, Id, idValidator } from './id';
 
 export const DEFAULT_MODULE_NAME = id`default`;
 
 export type ModuleReferenceKey = string & { __brand: 'ModuleReference' };
+
+export class ModuleReferenceParsingError extends Throwable {
+  public readonly _tag = 'ModuleReferenceParsingError';
+
+  constructor(str: string) {
+    super(`Failed to parse module reference from string '${str}'.`);
+  }
+}
 
 export function asModule(value: string): ModuleReferenceKey {
   return value as ModuleReferenceKey;
@@ -15,8 +24,14 @@ export function module(strings: TemplateStringsArray, ...values: unknown[]): Mod
 }
 
 export class ModuleReference {
-  public static parse(str: string): ModuleReference {
-    return new ModuleReference(asId(str.slice(1)));
+  public static parse(str: string): SyncOutcome<ModuleReference, ModuleReferenceParsingError> {
+    return ModuleReference.isModuleRef(str)
+      ? success(ModuleReference.safeParse(str))
+      : failure(new ModuleReferenceParsingError(str));
+  }
+
+  public static safeParse(key: ModuleReferenceKey): ModuleReference {
+    return new ModuleReference(asId(key.slice(1)));
   }
 
   public static validate: Validator<string> = (value: string): ValidationResult => {
