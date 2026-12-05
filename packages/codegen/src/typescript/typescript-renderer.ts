@@ -155,10 +155,10 @@ export class TypescriptRenderer implements IRenderer {
   }
 
   private generateDocumentType(contentSchema: HydratedContentSchema, project: Project) {
-    const typeName = capitalize(kebabToCamel(contentSchema.ref.capability!));
+    const typeName = capitalize(kebabToCamel(contentSchema.store));
 
     const sourceFile = project.createSourceFile(
-      `${contentSchema.ref.capability}/${contentSchema.ref.capability}.types`,
+      `${contentSchema.store}/${contentSchema.store}.types`,
     );
 
     sourceFile.addTypeAlias({

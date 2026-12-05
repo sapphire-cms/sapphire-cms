@@ -40,35 +40,31 @@ export default class NodePersistenceLayer implements PersistenceLayer<NodeModule
   }
 
   public prepareSingletonRepo(schema: HydratedContentSchema): Outcome<void, PersistenceError> {
-    const folder = path.join(this.singletonsDir, schema.ref.capability!);
+    const folder = path.join(this.singletonsDir, schema.store);
     return ensureDirectory(folder)
       .map(() => {})
       .mapFailure(
         (fsError) =>
-          new PersistenceError(`Failed to create singleton repo ${schema.ref.capability}`, fsError),
+          new PersistenceError(`Failed to create singleton repo ${schema.store}`, fsError),
       );
   }
 
   public prepareCollectionRepo(schema: HydratedContentSchema): Outcome<void, PersistenceError> {
-    const folder = path.join(this.collectionsDir, schema.ref.capability!);
+    const folder = path.join(this.collectionsDir, schema.store);
     return ensureDirectory(folder)
       .map(() => {})
       .mapFailure(
         (fsError) =>
-          new PersistenceError(
-            `Failed to create collection repo ${schema.ref.capability}`,
-            fsError,
-          ),
+          new PersistenceError(`Failed to create collection repo ${schema.store}`, fsError),
       );
   }
 
   public prepareTreeRepo(schema: HydratedContentSchema): Outcome<void, PersistenceError> {
-    const folder = path.join(this.treesDir, schema.ref.capability!);
+    const folder = path.join(this.treesDir, schema.store);
     return ensureDirectory(folder)
       .map(() => {})
       .mapFailure(
-        (fsError) =>
-          new PersistenceError(`Failed to create tree repo ${schema.ref.capability}`, fsError),
+        (fsError) => new PersistenceError(`Failed to create tree repo ${schema.store}`, fsError),
       );
   }
 

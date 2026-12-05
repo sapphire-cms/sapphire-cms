@@ -8,7 +8,7 @@ import { SapphireFieldValidator } from '../../fields-validation';
     {
       name: 'regex',
       required: true,
-      description: 'Regular expression.',
+      description: 'Regular expression to match against.',
       type: 'string',
     },
   ] as const,

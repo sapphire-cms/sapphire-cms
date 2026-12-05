@@ -24,8 +24,8 @@ export class TaskProgressService {
   }
 
   public start(): void {
-    if (!this.taskState) {
-      this.spinner.start(`Starting ${this.taskName}`);
+    if (!this.taskState || !this.taskState.metadata?.totalDocsCount) {
+      this.spinner.start(this.taskState?.metadata?.currentStep || `Starting ${this.taskName}`);
     } else {
       this.bar.start(
         this.taskState.metadata!.totalDocsCount,
@@ -35,9 +35,15 @@ export class TaskProgressService {
   }
 
   public progress(taskState: TaskState<DocsCopyMetadata>): void {
-    if (!this.taskState) {
-      this.spinner.stop();
-      this.bar.start(taskState.metadata!.totalDocsCount, 0);
+    if (!this.taskState || !this.taskState.metadata?.totalDocsCount) {
+      if (taskState.metadata?.totalDocsCount) {
+        // All documents are listed, task started to copy
+        this.spinner.stop();
+        this.bar.start(taskState.metadata!.totalDocsCount, 0);
+      } else {
+        // Task still listing documents
+        this.spinner.text = taskState.metadata!.currentStep;
+      }
     } else {
       this.bar.update(taskState.metadata!.copiedDocsCount);
     }

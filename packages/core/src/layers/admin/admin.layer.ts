@@ -14,6 +14,7 @@ import { PublicInfo } from './admin.types';
 export interface DocsCopyMetadata {
   totalDocsCount: number;
   copiedDocsCount: number;
+  currentStep: string;
 }
 
 export interface AdminLayer<Config extends AnyParams | undefined = undefined>

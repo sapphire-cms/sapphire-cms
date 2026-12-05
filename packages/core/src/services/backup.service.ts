@@ -74,34 +74,39 @@ export class BackupService {
     ]);
     const allDocs: DocumentInfo[] = [];
 
+    taskState.metadata = {
+      totalDocsCount: 0,
+      copiedDocsCount: 0,
+      currentStep: 'Task started',
+    };
+
     return program(function* (): Program<
       void,
       UnknownContentTypeError | UnsupportedContentVariant | MissingDocIdError | PersistenceError
     > {
       for (const schema of allSchemas.values()) {
+        taskState.metadata!.currentStep = `Listing documents from ${schema.ref.key}`;
         let storeDocs: DocumentInfo[];
 
         switch (schema.type) {
           case ContentType.SINGLETON:
-            storeDocs = yield source.listSingleton(schema.ref.key);
+            storeDocs = yield source.listSingleton(schema.store);
             break;
           case ContentType.COLLECTION:
-            storeDocs = yield source.listAllFromCollection(schema.ref.key);
+            storeDocs = yield source.listAllFromCollection(schema.store);
             break;
           case ContentType.TREE:
-            storeDocs = yield source.listAllFromTree(schema.ref.key);
+            storeDocs = yield source.listAllFromTree(schema.store);
             break;
         }
 
         allDocs.push(...storeDocs);
       }
 
-      taskState.metadata = {
-        totalDocsCount: allDocs.length,
-        copiedDocsCount: 0,
-      };
-
       // Copy documents
+      taskState.metadata!.totalDocsCount = allDocs.length;
+      taskState.metadata!.currentStep = 'Coping documents';
+
       for (const doc of allDocs) {
         if (taskState.status === TaskStatus.aborted) {
           break;

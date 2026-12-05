@@ -4,7 +4,7 @@ import { SapphireFieldType } from '../../fields-typing';
 @SapphireFieldType({
   name: 'time',
   castTo: 'string',
-  indexable: false,
+  indexable: true,
   example: '14:30:00',
   params: [] as const,
 })

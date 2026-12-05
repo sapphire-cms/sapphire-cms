@@ -44,7 +44,7 @@ export class TextFormService {
     const textform = this.createTextForm(content, validation);
 
     // Prepare TextForm input
-    const textformFile = temporaryFile({ name: `${this.contentSchema.ref.capability}.textform` });
+    const textformFile = temporaryFile({ name: `${this.contentSchema.store}.textform` });
 
     return writeTextFileSafeDir(textformFile, present(textform))
       .flatMap(() => {
@@ -66,7 +66,7 @@ export class TextFormService {
 
   public createTextForm(content?: DocumentContent, validation?: ContentValidationResult): TextForm {
     const banner = dedent`
-      ${this.contentSchema.label || this.contentSchema.ref.capability} ${this.contentSchema.description ? `- ${this.contentSchema.description}` : ''}
+      ${this.contentSchema.label || this.contentSchema.ref.key} ${this.contentSchema.description ? `- ${this.contentSchema.description}` : ''}
       New document.
       Note: Lines that start with % are comments — they’re here to guide you and should not be edited.
       Note: Required fields are marked with an asterisk *.

@@ -45,7 +45,7 @@ export class RenderService {
           this.updateContentMap(document, contentSchema, mainArtifact, isDefaultVariant),
         )
         .through((contentMap) =>
-          pipeline.renderStoreMap(contentMap.stores[contentSchema.ref.key], contentSchema),
+          pipeline.renderStoreMap(contentMap.stores[contentSchema.store], contentSchema),
         )
         .through((contentMap) => this.renderContentMap(contentMap)),
     );

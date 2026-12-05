@@ -553,10 +553,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
       const groupFieldId = match[1];
 
       // Create group document in the hidden collection
-      const hiddenCollection = makeHiddenCollectionName(
-        contentSchema.ref.capability!,
-        fieldSchema.name,
-      );
+      const hiddenCollection = makeHiddenCollectionName(contentSchema.store, fieldSchema.name);
       const groupDocRef = new DocumentReference(hiddenCollection, [], groupFieldId, variant);
       const groupDoc: Document = yield this.createDocument(groupDocRef, editor, credential);
       return new DocumentReference(groupDoc.store, [], groupDoc.id, groupDoc.variant);
