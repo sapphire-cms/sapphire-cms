@@ -14,7 +14,6 @@ const config: rollup.RollupOptions[] = [
     plugins: [
       typescript({
         tsconfig: './tsconfig.json',
-        experimentalDecorators: true,
       }),
     ],
     external: ['@sapphire-cms/core', 'defectless'],

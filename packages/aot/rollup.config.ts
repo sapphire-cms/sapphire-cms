@@ -18,7 +18,6 @@ const config: rollup.RollupOptions[] = [
     plugins: [
       typescript({
         tsconfig: './tsconfig.json',
-        noEmitOnError: true,
       }),
       json(),
       chmod({
@@ -62,7 +61,6 @@ const config: rollup.RollupOptions[] = [
     plugins: [
       typescript({
         tsconfig: './tsconfig.json',
-        noEmitOnError: true,
       }),
     ],
     external: ['@sapphire-cms/core', '@sapphire-cms/bundle'],

@@ -3,8 +3,6 @@ import * as path from 'path';
 import { Command } from '@commander-js/extra-typings';
 import { fileExists, FsError, printError } from '@sapphire-cms/node';
 import { Outcome, Program, program } from 'defectless';
-// @ts-expect-error cannot be resolved by Typescript but can be solved by Node
-// eslint-disable-next-line import/no-unresolved
 import spawn from 'nano-spawn';
 import { CommandOptions, ProcessError } from '../../common';
 import { CliCommand } from './cli-command';
@@ -24,7 +22,8 @@ export const BuildCommand: CliCommand = (main: Command, invocationDir: string) =
       'Absolute or relative path (to the root) to the configuration file.',
     )
     .action(async (dir, opts, command: Command<[string]>) => {
-      const { config, profile } = command.optsWithGlobals() as CommandOptions;
+      const config = opts.config;
+      const { profile } = command.optsWithGlobals() as CommandOptions;
 
       const buildBinary = path.resolve(
         invocationDir,

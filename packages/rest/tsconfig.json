@@ -4,8 +4,7 @@
     "rootDir": "src",
     "outDir": "dist",
     "declaration": false,
-    "declarationMap": false,
-    "experimentalDecorators": true
+    "declarationMap": false
   },
   "include": ["src"],
   "exclude": ["test"]

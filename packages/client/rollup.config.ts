@@ -25,7 +25,6 @@ const config: rollup.RollupOptions[] = [
       nodeResolve(),
       typescript({
         tsconfig: './tsconfig.json',
-        noEmitOnError: true,
       }),
     ],
     onLog,

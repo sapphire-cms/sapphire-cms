@@ -1,5 +1,5 @@
 import { IValidator, ValidationResult } from '../../../../common';
-import { DocumentReference } from '../../../../kernel';
+import { asDocRef, DocumentReference } from '../../../../kernel';
 import { SapphireFieldType } from '../../fields-typing';
 
 @SapphireFieldType({
@@ -24,7 +24,7 @@ export class Group implements IValidator<string> {
       return validationRes;
     }
 
-    const ref = DocumentReference.parse(value);
+    const ref = DocumentReference.safeParse(asDocRef(value));
 
     const err: string[] = [];
 

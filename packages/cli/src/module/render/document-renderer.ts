@@ -7,7 +7,6 @@ import {
 } from '@sapphire-cms/core';
 import chalk from 'chalk';
 import { Marked } from 'marked';
-// eslint-disable-next-line import/no-unresolved
 import { markedTerminal } from 'marked-terminal';
 import stringWidth from 'string-width';
 

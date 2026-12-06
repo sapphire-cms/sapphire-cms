@@ -126,7 +126,7 @@ export class TypescriptRenderer implements IRenderer {
   }
 
   private generateDocument(document: Document, project: Project) {
-    const slug = documentRef(document).toSlug();
+    const slug = documentRef(document).slug;
     const id = kebabToCamel(document.id) + '_' + kebabToCamel(document.variant);
     const objectType = capitalize(kebabToCamel(document.store));
     const typePath =

@@ -2,8 +2,6 @@ import * as path from 'path';
 import { CmsConfig, Option, ZCmsConfigSchema } from '@sapphire-cms/core';
 import { findYamlFile, FsError, loadYaml, YamlParsingError } from '@sapphire-cms/node';
 import { failure, Outcome } from 'defectless';
-// @ts-expect-error cannot be resolved by Typescript but can be solved by Node
-// eslint-disable-next-line import/no-unresolved
 import spawn from 'nano-spawn';
 import { CmsConfigMissingError, ProcessError } from '../../common';
 

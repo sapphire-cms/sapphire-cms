@@ -16,7 +16,7 @@ import {
   CapabilityReference,
   CapabilityReferenceKey,
   CapabilityReferenceParsingError,
-  CoreCmsError,
+  CmsStartupError,
   DEFAULT_MODULE_NAME,
   DEFAULT_MODULE_REF,
   Id,
@@ -142,7 +142,7 @@ export class CmsContext implements AfterInitAware {
 
   public afterInit(): Outcome<
     void,
-    | CoreCmsError
+    | CmsStartupError
     | UnknownContentTypeError
     | UnknownRendererError
     | UnknownFieldShaperError
@@ -151,7 +151,7 @@ export class CmsContext implements AfterInitAware {
   > {
     return program(function* (): SyncProgram<
       void,
-      | CoreCmsError
+      | CmsStartupError
       | UnknownContentTypeError
       | UnknownRendererError
       | UnknownFieldShaperError
@@ -261,11 +261,11 @@ export class CmsContext implements AfterInitAware {
     fieldSchema: FieldSchema,
   ): SyncOutcome<
     IFieldType,
-    UnknownFieldTypeError | CapabilityReferenceParsingError | CoreCmsError
+    UnknownFieldTypeError | CapabilityReferenceParsingError | CmsStartupError
   > {
     return program(function* (): SyncProgram<
       IFieldType,
-      UnknownFieldTypeError | CapabilityReferenceParsingError | CoreCmsError
+      UnknownFieldTypeError | CapabilityReferenceParsingError | CmsStartupError
     > {
       const typeFactory = this.fieldTypeFactories.get(fieldSchema.type.name);
       if (!typeFactory) {
@@ -293,20 +293,20 @@ export class CmsContext implements AfterInitAware {
 
       return Outcome.fromSupplier(
         () => typeFactory.instance(params),
-        (err) => new CoreCmsError(`Failed to instantiate field type ${typeFactory.ref}`, err),
+        (err) => new CmsStartupError(`Failed to instantiate field type ${typeFactory.ref}`, err),
       );
     }, this);
   }
 
   private createFieldValidator(
     validatorSchema: FieldValidatorSchema,
-  ): SyncOutcome<IFieldValidator, UnknownFieldValidatorError | CoreCmsError> {
+  ): SyncOutcome<IFieldValidator, UnknownFieldValidatorError | CmsStartupError> {
     const fieldValidatorFactory = this.fieldValidatorFactories.get(validatorSchema.name);
     return fieldValidatorFactory
       ? Outcome.fromSupplier(
           () => fieldValidatorFactory.instance(validatorSchema.params),
           (err) =>
-            new CoreCmsError(
+            new CmsStartupError(
               `Failed to instantiate field validator ${fieldValidatorFactory.ref}`,
               err,
             ),
@@ -316,7 +316,7 @@ export class CmsContext implements AfterInitAware {
 
   private hydrateContentSchema(
     contentSchema: ContentSchema,
-  ): SyncOutcome<HydratedContentSchema, CoreCmsError> {
+  ): SyncOutcome<HydratedContentSchema, CmsStartupError> {
     const hydrateFieldsTasks = contentSchema.fields.map((field) =>
       this.hydrateFieldSchema(contentSchema, field),
     );
@@ -336,7 +336,7 @@ export class CmsContext implements AfterInitAware {
           fields: fields,
         };
       })
-      .mapFailure((errors) => concatErrors(errors, CoreCmsError));
+      .mapFailure((errors) => concatErrors(errors, CmsStartupError));
   }
 
   private hydrateFieldSchema(
@@ -347,14 +347,14 @@ export class CmsContext implements AfterInitAware {
     | UnknownFieldTypeError
     | UnknownFieldValidatorError
     | CapabilityReferenceParsingError
-    | CoreCmsError
+    | CmsStartupError
   > {
     return program(function* (): SyncProgram<
       HydratedFieldSchema,
       | UnknownFieldTypeError
       | UnknownFieldValidatorError
       | CapabilityReferenceParsingError
-      | CoreCmsError
+      | CmsStartupError
     > {
       const fieldType: IFieldType = yield this.createFieldType(contentSchema, fieldSchema);
 
@@ -375,7 +375,7 @@ export class CmsContext implements AfterInitAware {
           fieldValidators.push(validator);
         } else {
           return failure(
-            new CoreCmsError(
+            new CmsStartupError(
               `Validator ${validator.ref.key} cannot be applied on the field ${fieldSchema.name} of type ${fieldType.ref}`,
             ),
           );

@@ -17,12 +17,10 @@ import {
   ZManifestSchema,
   ZPipelineSchema,
   ZShaperSchema,
+  LoadedPreset,
 } from '@sapphire-cms/core';
-import { LoadedPreset } from '@sapphire-cms/core/src/layers/bootstrap/bootstrap.layer';
 import chalk from 'chalk';
 import { failure, Outcome, Program, program } from 'defectless';
-// @ts-expect-error cannot be resolved by Typescript but can be solved by Node
-// eslint-disable-next-line import/no-unresolved
 import spawn from 'nano-spawn';
 import {
   ensureDirectory,

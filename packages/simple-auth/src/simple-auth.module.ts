@@ -1,5 +1,4 @@
-import { getBuildParamsType, SapphireModule } from '@sapphire-cms/core';
-import { ParamDef } from '@sapphire-cms/core/src/common/common.types';
+import { getBuildParamsType, SapphireModule, ParamDef } from '@sapphire-cms/core';
 import { SimpleAuthSecurityLayer } from './simple-auth-security.layer';
 
 const moduleParamsDef = [

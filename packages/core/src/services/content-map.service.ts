@@ -9,7 +9,12 @@ import {
   VariantMapDocument,
 } from '../cms-stores';
 import { AnyParams, concatErrors, Option } from '../common';
-import { DI_TOKENS, DocumentReference, PersistenceError } from '../kernel';
+import {
+  DI_TOKENS,
+  DocumentReference,
+  DocumentReferenceParsingError,
+  PersistenceError,
+} from '../kernel';
 import { PersistenceLayer } from '../layers';
 import {
   ArtifactMap,
@@ -51,9 +56,13 @@ export class ContentMapService {
         stores: {},
       };
 
-      const fetchStoreMapDocs = contentMapDoc.content.stores
-        .map((ref) => DocumentReference.parse(ref))
-        .map((ref) => this.persistenceLayer.getFromCollection(ref.store, ref.docId!, ref.variant!));
+      const fetchStoreMapDocs = contentMapDoc.content.stores.map((ref) =>
+        DocumentReference.parse(ref)
+          .flatMap((docRef) =>
+            this.persistenceLayer.getFromCollection(docRef.store, docRef.docId!, docRef.variant!),
+          )
+          .mapFailure((parsingError) => new PersistenceError(parsingError.message, parsingError)),
+      );
 
       const storeMapDocs: Document<StoreMapDocument>[] = yield this.fetchAll(fetchStoreMapDocs);
 
@@ -65,11 +74,18 @@ export class ContentMapService {
           documents: {},
         };
 
-        const fetchDocumentMapDocs = storeMapDoc.content.documents
-          .map((ref) => DocumentReference.parse(ref))
-          .map((ref) =>
-            this.persistenceLayer.getFromTree(ref.store, ref.path, ref.docId!, ref.variant!),
-          );
+        const fetchDocumentMapDocs = storeMapDoc.content.documents.map((ref) =>
+          DocumentReference.parse(ref)
+            .flatMap((docRef) =>
+              this.persistenceLayer.getFromTree(
+                docRef.store,
+                docRef.path,
+                docRef.docId!,
+                docRef.variant!,
+              ),
+            )
+            .mapFailure((parsingError) => new PersistenceError(parsingError.message, parsingError)),
+        );
 
         const documentMapDocs: Document<DocumentMapDocument>[] =
           yield this.fetchAll(fetchDocumentMapDocs);
@@ -82,11 +98,20 @@ export class ContentMapService {
             variants: {},
           };
 
-          const fetchVariantMapDocs = documentMapDoc.content.variants
-            .map((ref) => DocumentReference.parse(ref))
-            .map((ref) =>
-              this.persistenceLayer.getFromTree(ref.store, ref.path, ref.docId!, ref.variant!),
-            );
+          const fetchVariantMapDocs = documentMapDoc.content.variants.map((ref) =>
+            DocumentReference.parse(ref)
+              .flatMap((docRef) =>
+                this.persistenceLayer.getFromTree(
+                  docRef.store,
+                  docRef.path,
+                  docRef.docId!,
+                  docRef.variant!,
+                ),
+              )
+              .mapFailure(
+                (parsingError) => new PersistenceError(parsingError.message, parsingError),
+              ),
+          );
 
           const variantMapDocs: Document<VariantMapDocument>[] =
             yield this.fetchAll(fetchVariantMapDocs);
@@ -102,11 +127,16 @@ export class ContentMapService {
               rendered: {},
             };
 
-            const fetchArtifactMapDocs = variantMapDoc.content.rendered
-              .map((ref) => DocumentReference.parse(ref))
-              .map((ref) =>
-                this.persistenceLayer.getFromTree(ref.store, ref.path, ref.docId!, ref.variant!),
-              );
+            const fetchArtifactMapDocs = variantMapDoc.content.rendered.map((ref) =>
+              DocumentReference.parse(ref).flatMap((docRef) =>
+                this.persistenceLayer.getFromTree(
+                  docRef.store,
+                  docRef.path,
+                  docRef.docId!,
+                  docRef.variant!,
+                ),
+              ),
+            );
 
             const artifactMapDocs: Document<ArtifactMapDocument>[] =
               yield this.fetchAll(fetchArtifactMapDocs);
@@ -120,11 +150,20 @@ export class ContentMapService {
                 delivered: {},
               };
 
-              const fetchLocationMapDocs = artifactMapDoc.content.delivered
-                .map((ref) => DocumentReference.parse(ref))
-                .map((ref) =>
-                  this.persistenceLayer.getFromTree(ref.store, ref.path, ref.docId!, ref.variant!),
-                );
+              const fetchLocationMapDocs = artifactMapDoc.content.delivered.map((ref) =>
+                DocumentReference.parse(ref)
+                  .flatMap((ref) =>
+                    this.persistenceLayer.getFromTree(
+                      ref.store,
+                      ref.path,
+                      ref.docId!,
+                      ref.variant!,
+                    ),
+                  )
+                  .mapFailure(
+                    (parsingError) => new PersistenceError(parsingError.message, parsingError),
+                  ),
+              );
 
               const locationMapDocs: Document<LocationMapDocument>[] =
                 yield this.fetchAll(fetchLocationMapDocs);
@@ -351,7 +390,7 @@ export class ContentMapService {
   }
 
   private fetchAll<T extends DocumentContent>(
-    fetchTasks: Outcome<Option<Document>, PersistenceError>[],
+    fetchTasks: Outcome<Option<Document>, DocumentReferenceParsingError | PersistenceError>[],
   ): Outcome<Document<T>[], PersistenceError> {
     return Outcome.all(fetchTasks)
       .map((options) =>

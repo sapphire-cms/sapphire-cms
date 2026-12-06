@@ -3,6 +3,7 @@
   "compilerOptions": {
     "rootDir": "src",
     "outDir": "dist",
+    "useDefineForClassFields": false,
     "importHelpers": true,
     "resolveJsonModule": true
   },

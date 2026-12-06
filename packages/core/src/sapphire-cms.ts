@@ -5,7 +5,7 @@ import {
   AfterInitAware,
   AfterPortsBoundAware,
   BeforeDestroyAware,
-  CoreCmsError,
+  CmsStartupError,
   DI_TOKENS,
   Framework,
   HttpLayer,
@@ -96,8 +96,8 @@ export class SapphireCms {
     container.register(CmsContext, { useValue: cmsContext });
   }
 
-  public run(): Outcome<void, CoreCmsError | PlatformError | PortError> {
-    return program(function* (): Program<void, CoreCmsError | PlatformError | PortError> {
+  public run(): Outcome<void, CmsStartupError | PlatformError | PortError> {
+    return program(function* (): Program<void, CmsStartupError | PlatformError | PortError> {
       // Add Http layers as controllers to platform
       yield this.setControllers();
 
@@ -124,8 +124,8 @@ export class SapphireCms {
   /**
    * Add Http layers as controllers to platform.
    */
-  private setControllers(): Outcome<void, CoreCmsError> {
-    return program(function* (): Program<void, CoreCmsError> {
+  private setControllers(): Outcome<void, CmsStartupError> {
+    return program(function* (): Program<void, CmsStartupError> {
       for (const [key, token] of Object.entries(DI_TOKENS)) {
         const layer = container.resolve(token);
         if (isHttpLayer(layer)) {
@@ -137,43 +137,43 @@ export class SapphireCms {
             const reason = `${key} is incompatible with platform.
             ${key} uses HTTP framework ${layer.framework}.
             Platforms supports frameworks: ${this.platformLayer.supportedFrameworks.join(', ')}.`;
-            yield failure(new CoreCmsError(reason));
+            yield failure(new CmsStartupError(reason));
           }
         }
       }
     }, this);
   }
 
-  private setWebModules(): Outcome<void, CoreCmsError> {
+  private setWebModules(): Outcome<void, CmsStartupError> {
     return this.bootstrapLayer
       .getWebModules()
       .map((webModules) => {
         webModules.forEach((webModule) => this.platformLayer.addWebModule(webModule));
       })
-      .mapFailure((error) => new CoreCmsError('Failed to set Web Modules.', error));
+      .mapFailure((error) => new CmsStartupError('Failed to set Web Modules.', error));
   }
 
-  private runAfterInitHooks(): Outcome<void, CoreCmsError> {
+  private runAfterInitHooks(): Outcome<void, CmsStartupError> {
     const tasks = this.allLayers
       .filter(isAfterInitAware)
       .map((layer) => (layer as AfterInitAware).afterInit());
 
     return Outcome.all(tasks)
       .map(() => {})
-      .mapFailure((errors) => concatErrors(errors, CoreCmsError));
+      .mapFailure((errors) => concatErrors(errors, CmsStartupError));
   }
 
-  private runAfterPortsBoundHooks(): Outcome<void, CoreCmsError> {
+  private runAfterPortsBoundHooks(): Outcome<void, CmsStartupError> {
     const tasks = this.allLayers
       .filter(isAfterPortsBoundAware)
       .map((layer) => (layer as AfterPortsBoundAware).afterPortsBound());
 
     return Outcome.all(tasks)
       .map(() => {})
-      .mapFailure((errors) => concatErrors(errors, CoreCmsError));
+      .mapFailure((errors) => concatErrors(errors, CmsStartupError));
   }
 
-  private instantiateServices(): Outcome<void, CoreCmsError> {
+  private instantiateServices(): Outcome<void, CmsStartupError> {
     const tasks = serviceTokens
       .map((token) => container.resolve(token))
       .filter(isAfterInitAware)
@@ -181,7 +181,7 @@ export class SapphireCms {
 
     return Outcome.all(tasks)
       .map(() => {})
-      .mapFailure((errors) => concatErrors(errors, CoreCmsError));
+      .mapFailure((errors) => concatErrors(errors, CmsStartupError));
   }
 
   private listenOnHaltEvent(adminLayer: AdminLayer): Outcome<void, PortError> {
@@ -193,7 +193,7 @@ export class SapphireCms {
         .map((promise) =>
           Outcome.fromSupplier(
             () => promise,
-            (err) => new CoreCmsError('beforeDestroy method failed', err),
+            (err) => new CmsStartupError('beforeDestroy method failed', err),
           ),
         );
 

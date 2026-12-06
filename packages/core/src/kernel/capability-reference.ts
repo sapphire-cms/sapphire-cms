@@ -103,7 +103,7 @@ export class CapabilityReference {
     return this.module === module && this.capability === capability;
   }
 
-  public toString(): CapabilityReferenceKey {
+  public toString(): string {
     return this.key;
   }
 }

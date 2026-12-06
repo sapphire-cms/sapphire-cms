@@ -2,7 +2,7 @@ import { failure, Outcome, success, SyncOutcome } from 'defectless';
 import { inject, singleton } from 'tsyringe';
 import { z } from 'zod/mini';
 import { AnyParamType, skipUndefined, toZodRefinement, ValidationResult } from '../common';
-import { capability, CoreCmsError, Id } from '../kernel';
+import { capability, CmsStartupError, Id } from '../kernel';
 import {
   ContentValidationResult,
   ContentValidator,
@@ -20,7 +20,7 @@ export class DocumentValidationService {
 
   constructor(@inject(CmsContext) private readonly cmsContext: CmsContext) {}
 
-  public afterInit(): SyncOutcome<void, CoreCmsError> {
+  public afterInit(): SyncOutcome<void, CmsStartupError> {
     for (const contentSchema of this.cmsContext.allContentSchemas.values()) {
       const documentValidator = this.createDocumentValidator(contentSchema);
       this.documentValidators.set(contentSchema.store, documentValidator);

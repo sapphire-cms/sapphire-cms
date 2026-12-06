@@ -1,5 +1,5 @@
 import { IValidator, ValidationResult } from '../../../../common';
-import { DocumentReference } from '../../../../kernel';
+import { asDocRef, DocumentReference, id } from '../../../../kernel';
 import { SapphireFieldType } from '../../fields-typing';
 
 @SapphireFieldType({
@@ -15,11 +15,11 @@ export class Media implements IValidator<string> {
       return validationRes;
     }
 
-    const ref = DocumentReference.parse(value);
+    const ref = DocumentReference.safeParse(asDocRef(value));
 
     const err: string[] = [];
 
-    if (ref.store != 'cms-media') {
+    if (ref.store != id`cms-media`) {
       err.push("Media reference should point on hidden collection 'cms-media'.");
     }
 

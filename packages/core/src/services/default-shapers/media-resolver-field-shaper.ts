@@ -11,20 +11,22 @@ export class MediaResolverFieldShaper implements ITransformer<string, string> {
   ) {}
 
   public transform(mediaDocRef: string): Outcome<string, ShaperError> {
-    const ref = DocumentReference.parse(mediaDocRef);
-    return this.persistenceLayer
-      .getFromTree(ref.store, ref.path, ref.docId!, ref.variant!)
-      .flatMap((docOption) => {
-        if (Option.isSome(docOption)) {
-          return success(docOption.value.content.providerRef as string);
-        } else {
-          return failure(new MissingDocumentError(ref));
-        }
-      })
-      .flatMap((providerRef) => this.mediaLayer.getAsset(providerRef))
-      .map((res) => {
-        return 'url' in res ? res.url : MediaResolverFieldShaper.toCanonicalUri(ref);
-      })
+    return DocumentReference.parse(mediaDocRef)
+      .flatMap((ref) =>
+        this.persistenceLayer
+          .getFromTree(ref.store, ref.path, ref.docId!, ref.variant!)
+          .flatMap((docOption) => {
+            if (Option.isSome(docOption)) {
+              return success(docOption.value.content.providerRef as string);
+            } else {
+              return failure(new MissingDocumentError(ref));
+            }
+          })
+          .flatMap((providerRef) => this.mediaLayer.getAsset(providerRef))
+          .map((res) => {
+            return 'url' in res ? res.url : MediaResolverFieldShaper.toCanonicalUri(ref);
+          }),
+      )
       .mapFailure((err) => new ShaperError('Failed to resolve media', err));
   }
 

@@ -77,6 +77,7 @@ export class RestManagementLayer extends AbstractManagementLayer {
     );
   }
 
+  // TODO: validation of parameters
   @Get('/stores/:store')
   public getStoreConfig(
     @Context() ctx: PlatformContext,

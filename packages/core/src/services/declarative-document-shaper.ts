@@ -1,6 +1,11 @@
 import { failure, Outcome, Program, program, success, SyncOutcome, SyncProgram } from 'defectless';
 import { deepClone } from '../common';
-import { CapabilityReferenceKey, CoreCmsError, DEFAULT_MODULE_NAME, ShaperError } from '../kernel';
+import {
+  CapabilityReferenceKey,
+  CmsStartupError,
+  DEFAULT_MODULE_NAME,
+  ShaperError,
+} from '../kernel';
 import { DocumentShaper, FieldShaper, FieldShaperFactory } from '../layers';
 import {
   DocumentContentInlined,
@@ -18,10 +23,10 @@ export class DeclarativeDocumentShaper implements DocumentShaper {
     shaperSchema: ShaperSchema,
     contentSchema: HydratedContentSchema,
     fieldShaperFactories: Map<CapabilityReferenceKey, FieldShaperFactory>,
-  ): SyncOutcome<DeclarativeDocumentShaper, UnknownFieldShaperError | CoreCmsError> {
+  ): SyncOutcome<DeclarativeDocumentShaper, UnknownFieldShaperError | CmsStartupError> {
     return program(function* (): SyncProgram<
       DeclarativeDocumentShaper,
-      UnknownFieldShaperError | CoreCmsError
+      UnknownFieldShaperError | CmsStartupError
     > {
       const fieldPipelines = new Map<string, FieldShaper[]>();
 
@@ -38,7 +43,7 @@ export class DeclarativeDocumentShaper implements DocumentShaper {
           const shaper = yield Outcome.fromSupplier(
             () => factory.instance(fieldShaperSchema.params),
             (err) =>
-              new CoreCmsError(
+              new CmsStartupError(
                 `Failed to instantiate shaper ${fieldShaperSchema.fieldShaper}`,
                 err,
               ),

@@ -70,7 +70,7 @@ export class ModuleReference {
     return this.module === module;
   }
 
-  public toString(): ModuleReferenceKey {
+  public toString(): string {
     return this.key;
   }
 }

@@ -60,8 +60,17 @@ test.each([
     docId: 'reference',
     variant: 'ru',
   },
-])('parse', ({ input, store, path, docId, variant }) => {
+])('parse', async ({ input, store, path, docId, variant }) => {
   const expected = new DocumentReference(store, path, docId, variant);
-  const parsed = DocumentReference.parse(input);
-  expect(parsed).toStrictEqual(expected);
+  return DocumentReference.parse(input).match(
+    (parsed) => {
+      expect(parsed).toStrictEqual(expected);
+    },
+    (err) => {
+      throw err;
+    },
+    (defect) => {
+      throw defect;
+    },
+  );
 });

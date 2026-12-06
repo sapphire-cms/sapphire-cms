@@ -1,4 +1,4 @@
-import { OuterError } from '@sapphire-cms/core';
+import { DocumentReference, OuterError } from '@sapphire-cms/core';
 
 export class ProcessError extends OuterError {
   public readonly _tag = 'ProcessError';
@@ -21,5 +21,13 @@ export class TextFormParseError extends OuterError {
 
   constructor(cause?: unknown) {
     super('Failed to parse TextForm', cause);
+  }
+}
+
+export class DocumentAlreadyExistError extends OuterError {
+  public readonly _tag = 'DocumentAlreadyExistError';
+
+  constructor(docRef: DocumentReference) {
+    super(`Document ${docRef.toString()} already exist`);
   }
 }

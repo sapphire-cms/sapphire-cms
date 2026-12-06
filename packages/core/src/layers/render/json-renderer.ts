@@ -24,7 +24,7 @@ export class JsonRenderer implements IRenderer {
     document: Document<DocumentContentInlined>,
     _contentSchema: HydratedContentSchema,
   ): Outcome<Artifact[], RenderError> {
-    const slug = documentRef(document).toSlug();
+    const slug = documentRef(document).slug;
     const content = new TextEncoder().encode(JSON.stringify(document.content));
 
     return success([

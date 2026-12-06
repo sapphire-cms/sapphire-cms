@@ -16,9 +16,6 @@ const config: rollup.RollupOptions[] = [
     plugins: [
       typescript({
         tsconfig: './tsconfig.json',
-        noEmitOnError: true,
-        experimentalDecorators: true,
-        useDefineForClassFields: false,
       }),
       json(),
     ],
@@ -59,8 +56,6 @@ const config: rollup.RollupOptions[] = [
     plugins: [
       typescript({
         tsconfig: './tsconfig.json',
-        noEmitOnError: true,
-        experimentalDecorators: true,
       }),
       json(),
       chmod({
@@ -98,7 +93,6 @@ const config: rollup.RollupOptions[] = [
     plugins: [
       typescript({
         tsconfig: './tsconfig.common.json',
-        noEmitOnError: true,
       }),
     ],
     external: [

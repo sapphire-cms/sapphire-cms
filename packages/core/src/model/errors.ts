@@ -1,7 +1,9 @@
-import { Throwable, ValidationResult } from '../common';
+import { Throwable } from '../common';
 import { DocumentReference } from '../kernel';
 import { ContentType } from './common';
 import { ContentValidationResult, DocumentContent } from './documents';
+
+// TODO: make clear tree of possible errors
 
 export abstract class DomainError extends Throwable {
   public abstract _tag: string;
@@ -52,14 +54,6 @@ export class MissingDocumentError extends DomainError {
   }
 }
 
-export class DocumentAlreadyExistError extends DomainError {
-  public readonly _tag = 'DocumentAlreadyExistError';
-
-  constructor(docRef: DocumentReference) {
-    super(`Document ${docRef.toString()} already exist`);
-  }
-}
-
 export class InvalidDocumentError extends DomainError {
   public readonly _tag = 'InvalidDocumentError';
 
@@ -78,17 +72,6 @@ export class InvalidDocumentError extends DomainError {
       content: this.content,
       validationResult: this.validationResult,
     };
-  }
-}
-
-export class InvalidDocumentReferenceError extends DomainError {
-  public readonly _tag = 'InvalidDocumentReferenceError';
-
-  constructor(
-    str: string,
-    public readonly validationResult: ValidationResult,
-  ) {
-    super(`String ${str} is not a valid document reference`);
   }
 }
 

@@ -1,7 +1,7 @@
 import { failure, Outcome, program, success, SyncOutcome, SyncProgram } from 'defectless';
 import { AnyParams } from '../common';
 import {
-  CoreCmsError,
+  CmsStartupError,
   DeliveryError,
   ModuleReferenceKey,
   RenderError,
@@ -25,11 +25,11 @@ export class ContentMapRenderPipeline {
     deliveryLayers: Map<ModuleReferenceKey, DeliveryLayer<AnyParams>>,
   ): SyncOutcome<
     ContentMapRenderPipeline,
-    UnknownContentTypeError | UnknownRendererError | UnknownDeliveryLayerError | CoreCmsError
+    UnknownContentTypeError | UnknownRendererError | UnknownDeliveryLayerError | CmsStartupError
   > {
     return program(function* (): SyncProgram<
       ContentMapRenderPipeline,
-      UnknownContentTypeError | UnknownRendererError | UnknownDeliveryLayerError | CoreCmsError
+      UnknownContentTypeError | UnknownRendererError | UnknownDeliveryLayerError | CmsStartupError
     > {
       const rendererFactory = rendererFactories.get(pipelineSchema.render.name);
       if (!rendererFactory) {
@@ -39,7 +39,7 @@ export class ContentMapRenderPipeline {
       const renderer = yield Outcome.fromSupplier(
         () => rendererFactory.instance(pipelineSchema.render.params),
         (err) =>
-          new CoreCmsError(`Failed to instantiate renderer ${pipelineSchema.render.name}`, err),
+          new CmsStartupError(`Failed to instantiate renderer ${pipelineSchema.render.name}`, err),
       );
 
       const deliveryLayer = deliveryLayers.get(pipelineSchema.target);

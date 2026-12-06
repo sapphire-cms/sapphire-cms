@@ -8,15 +8,7 @@ export default defineConfig({
       enabled: true,
       include: ['./test/**/*.test.ts'],
       ignoreSourceErrors: true,
-      tsconfig: 'tsconfig.test.json',
-    },
-  },
-  esbuild: {
-    tsconfigRaw: {
-      compilerOptions: {
-        experimentalDecorators: true,
-        emitDecoratorMetadata: true,
-      },
+      tsconfig: 'tsconfig.json',
     },
   },
 });

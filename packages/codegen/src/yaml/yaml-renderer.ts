@@ -23,7 +23,7 @@ export class YamlRenderer implements IRenderer {
     document: Document,
     _contentSchema: HydratedContentSchema,
   ): Outcome<Artifact[], RenderError> {
-    const slug = documentRef(document).toSlug();
+    const slug = documentRef(document).slug;
     const content = new TextEncoder().encode(yaml.stringify(document.content));
 
     return success([

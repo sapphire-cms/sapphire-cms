@@ -9,16 +9,15 @@ import {
   Credential,
   DEFAULT_MODULE_NAME,
   Document,
-  DocumentAlreadyExistError,
   DocumentContent,
   DocumentReference,
+  DocumentReferenceParsingError,
   DocumentShapingError,
   Framework,
   HydratedContentSchema,
   HydratedFieldSchema,
   idFromString,
   InvalidDocumentError,
-  InvalidDocumentReferenceError,
   makeHiddenCollectionName,
   matchError,
   MissingDocIdError,
@@ -32,7 +31,13 @@ import {
 import { FileError, FsError, printError, readMedia } from '@sapphire-cms/node';
 import chalk from 'chalk';
 import { failure, Outcome, Program, program, success } from 'defectless';
-import { Cmd, optsFromArray, ProcessError, TextFormParseError } from '../common';
+import {
+  Cmd,
+  optsFromArray,
+  ProcessError,
+  TextFormParseError,
+  DocumentAlreadyExistError,
+} from '../common';
 import { CliModuleParams } from './cli.module';
 import { renderContentSchemas, renderDocument } from './render';
 import { TextFormService } from './services';
@@ -141,21 +146,14 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
         );
       case Cmd.document_ref_edit: {
         const str = this.params.args[0];
-        const validationResult = DocumentReference.validate(str);
-
-        if (!validationResult.isValid) {
-          const error = new InvalidDocumentReferenceError(str, validationResult);
-          printError(error);
-          return success();
-        }
-
-        const docRef = DocumentReference.parse(str);
         return Outcome.fromSupplier(() =>
-          this.editDocument(docRef, editor, credential).match(
-            () => {},
-            (err) => printError(err),
-            (defect) => printError(defect),
-          ),
+          DocumentReference.parse(str)
+            .flatMap((docRef) => this.editDocument(docRef, editor, credential))
+            .match(
+              () => {},
+              (err) => printError(err),
+              (defect) => printError(defect),
+            ),
         );
       }
       case Cmd.document_delete:
@@ -278,6 +276,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
     | FsError
     | TextFormParseError
     | AuthorizationError
+    | DocumentReferenceParsingError
   > {
     return program(function* (): Program<
       Document,
@@ -291,6 +290,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
       | FsError
       | TextFormParseError
       | AuthorizationError
+      | DocumentReferenceParsingError
     > {
       const optionalContentSchema: Option<HydratedContentSchema> =
         yield this.getStoreContentSchemaPort(docRef.store, credential);
@@ -340,6 +340,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
     | FsError
     | TextFormParseError
     | AuthorizationError
+    | DocumentReferenceParsingError
   > {
     return program(function* (): Program<
       Document,
@@ -354,6 +355,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
       | FsError
       | TextFormParseError
       | AuthorizationError
+      | DocumentReferenceParsingError
     > {
       const optionalContentSchema = yield this.getStoreContentSchemaPort(docRef.store, credential);
       if (Option.isNone(optionalContentSchema)) {
@@ -403,6 +405,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
     | FsError
     | TextFormParseError
     | AuthorizationError
+    | DocumentReferenceParsingError
   > {
     return this.inputContent(
       editor,
@@ -464,6 +467,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
     | FsError
     | TextFormParseError
     | AuthorizationError
+    | DocumentReferenceParsingError
   > {
     const textformService = new TextFormService(contentSchema, editor);
 
@@ -479,6 +483,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
       | FsError
       | TextFormParseError
       | AuthorizationError
+      | DocumentReferenceParsingError
     > {
       const input = yield textformService.getDocumentContent(existingContent, validation);
       const content: DocumentContent = {};
@@ -532,6 +537,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
     | FsError
     | TextFormParseError
     | AuthorizationError
+    | DocumentReferenceParsingError
   > {
     return program(function* (): Program<
       DocumentReference,
@@ -544,6 +550,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
       | FsError
       | TextFormParseError
       | AuthorizationError
+      | DocumentReferenceParsingError
     > {
       const match = groupRef.match(IN_DOC_COMMAND_PATTERN);
       if (!match) {

@@ -6,6 +6,7 @@
     "declaration": false,
     "declarationMap": false,
     "resolveJsonModule": true,
+    "useDefineForClassFields": false,
     "allowSyntheticDefaultImports": true,
     "types": ["node"]
   },

@@ -498,7 +498,9 @@ export class ContentService implements AfterInitAware {
           const groupDocsContent: DocumentContentInlined[] = [];
 
           for (const groupDocRef of groupDocRefs) {
-            const ref = DocumentReference.parse(groupDocRef);
+            const ref = yield DocumentReference.parse(groupDocRef).mapFailure(
+              (parsingError) => new PersistenceError(parsingError.message, parsingError),
+            );
             const groupFieldDoc: Option<Document> = yield this.persistenceLayer.getFromCollection(
               ref.store,
               ref.docId!,

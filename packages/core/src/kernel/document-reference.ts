@@ -1,6 +1,21 @@
-import { ValidationResult, Validator } from '../common';
+import { failure, success, SyncOutcome } from 'defectless';
+import { Throwable, ValidationResult, Validator } from '../common';
 import { Id, idValidator, asId } from './id';
 import { createSlug, Slug } from './slug';
+
+export type DocumentReferenceKey = string & { __brand: 'DocumentReference' };
+
+export class DocumentReferenceParsingError extends Throwable {
+  public readonly _tag = 'DocumentReferenceParsingError';
+
+  constructor(str: string) {
+    super(`Failed to parse document reference from string '${str}'.`);
+  }
+}
+
+export function asDocRef(value: string): DocumentReferenceKey {
+  return value as DocumentReferenceKey;
+}
 
 export class DocumentReference {
   public readonly store: Id;
@@ -8,8 +23,14 @@ export class DocumentReference {
   public readonly docId?: Id;
   public readonly variant?: Id;
 
-  public static parse(str: string): DocumentReference {
-    const parts = str.trim().split(':');
+  public static parse(str: string): SyncOutcome<DocumentReference, DocumentReferenceParsingError> {
+    return DocumentReference.isDocumentRef(str)
+      ? success(DocumentReference.safeParse(str))
+      : failure(new DocumentReferenceParsingError(str));
+  }
+
+  public static safeParse(key: DocumentReferenceKey): DocumentReference {
+    const parts = key.trim().split(':');
     const [ref, variant] = [parts[0], parts[1] ?? undefined];
     const path = ref.split('/');
 
@@ -48,6 +69,14 @@ export class DocumentReference {
     return err.length ? ValidationResult.invalid(...err) : ValidationResult.valid();
   };
 
+  public static isDocumentRef(value: unknown): value is DocumentReferenceKey {
+    if (typeof value !== 'string') {
+      return false;
+    }
+
+    return DocumentReference.validate(value).isValid;
+  }
+
   // TODO: should accept `Id`s and not raw strings
   constructor(store: string, path: string[], docId?: string, variant?: string) {
     this.store = asId(store);
@@ -56,7 +85,13 @@ export class DocumentReference {
     this.variant = variant ? asId(variant) : undefined;
   }
 
-  public toSlug(): Slug {
+  public get key(): DocumentReferenceKey {
+    let ref = [this.store, ...this.path, this.docId].filter((token) => token).join('/');
+    ref += this.variant ? ':' + this.variant : '';
+    return ref as DocumentReferenceKey;
+  }
+
+  public get slug(): Slug {
     return createSlug(
       this.store,
       ...this.path,
@@ -66,8 +101,6 @@ export class DocumentReference {
   }
 
   public toString(): string {
-    let ref = [this.store, ...this.path, this.docId].filter((token) => token).join('/');
-    ref += this.variant ? ':' + this.variant : '';
-    return ref;
+    return this.key;
   }
 }

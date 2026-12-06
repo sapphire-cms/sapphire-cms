@@ -1,7 +1,7 @@
 import { failure, Outcome, Program, program, success, SyncOutcome, SyncProgram } from 'defectless';
 import { AnyParams } from '../common';
 import {
-  CoreCmsError,
+  CmsStartupError,
   DeliveryError,
   ModuleReferenceKey,
   RenderError,
@@ -38,7 +38,7 @@ export class DocumentRenderPipeline {
     | UnknownRendererError
     | UnknownDocumentShaperError
     | UnknownDeliveryLayerError
-    | CoreCmsError
+    | CmsStartupError
   > {
     return program(function* (): SyncProgram<
       DocumentRenderPipeline,
@@ -46,7 +46,7 @@ export class DocumentRenderPipeline {
       | UnknownRendererError
       | UnknownDocumentShaperError
       | UnknownDeliveryLayerError
-      | CoreCmsError
+      | CmsStartupError
     > {
       const contentSchema = publicHydratedContentSchemas.get(pipelineSchema.source);
       if (!contentSchema) {
@@ -61,7 +61,7 @@ export class DocumentRenderPipeline {
       const renderer = yield Outcome.fromSupplier(
         () => rendererFactory.instance(pipelineSchema.render.params),
         (err) =>
-          new CoreCmsError(`Failed to instantiate renderer ${pipelineSchema.render.name}`, err),
+          new CmsStartupError(`Failed to instantiate renderer ${pipelineSchema.render.name}`, err),
       );
 
       const deliveryLayer = deliveryLayers.get(pipelineSchema.target);
