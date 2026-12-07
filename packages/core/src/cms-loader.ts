@@ -1,5 +1,5 @@
 import { failure, Outcome, Program, program, success, SyncOutcome, SyncProgram } from 'defectless';
-import { AnyParams, interpolate } from './common';
+import { AnyParams } from './common';
 import {
   BaseLayerType,
   BootstrapError,
@@ -40,6 +40,7 @@ import {
   CmsConfig,
   ContentSchema,
   FieldSchema,
+  interpolateModulesConfig,
   ModuleConfig,
   PipelineSchema,
   ShaperSchema,
@@ -49,8 +50,6 @@ import { CmsContext } from './services';
 import { MediaResolverDocumentShaper, MediaResolverFieldShaper } from './services/default-shapers';
 
 const DEFAULT_MODULE = new ModuleFactory(DefaultModule).instance();
-
-export const _interpolateModulesConfig = Symbol('_interpolateModulesConfig');
 
 export type ModulesConfigMap = Record<
   Id,
@@ -84,7 +83,8 @@ export class CmsLoader {
       >(BaseLayerType.PLATFORM);
 
       const env: Env = yield platformLayer.getEnv();
-      this.modulesConfigMap = CmsLoader[_interpolateModulesConfig](this.modulesConfigMap, env);
+      this.cmsConfig = interpolateModulesConfig(this.cmsConfig!, { env });
+      this.modulesConfigMap = CmsLoader.modulesConfigToMap(this.cmsConfig!.config.modules);
 
       const bootstrapLayer: BootstrapLayer<AnyParams> = yield this.createBootstrapLayer();
       const persistenceLayer: PersistenceLayer<AnyParams> = yield this.createBaseLayer<
@@ -438,36 +438,5 @@ export class CmsLoader {
     }
 
     return modules;
-  }
-
-  // TODO: move together with CmsConfig
-  private static [_interpolateModulesConfig](
-    configMap: ModulesConfigMap,
-    env: Env,
-  ): ModulesConfigMap {
-    const clone: ModulesConfigMap = {};
-
-    const context = { env };
-
-    for (const [moduleName, moduleConfig] of Object.entries(configMap) as [
-      Id,
-      ModulesConfigMap[Id],
-    ][]) {
-      clone[moduleName] = {};
-
-      for (const [key, value] of Object.entries(moduleConfig)) {
-        if (typeof value === 'string') {
-          clone[moduleName][key] = interpolate(value, context);
-        } else if (Array.isArray(value)) {
-          clone[moduleName][key] = value.map((item) =>
-            typeof item === 'string' ? interpolate(item, context) : item,
-          );
-        } else {
-          clone[moduleName][key] = value;
-        }
-      }
-    }
-
-    return clone;
   }
 }

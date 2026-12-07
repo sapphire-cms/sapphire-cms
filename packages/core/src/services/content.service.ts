@@ -241,7 +241,6 @@ export class ContentService implements AfterInitAware {
         variant,
       ).flatMap((val) => success(val));
 
-      // TODO: fix signature of recover method
       const docOption: Option<Document> = yield this.fetchDocument(contentSchema, docRef).recover(
         (error) => {
           return matchError(error, {
@@ -329,8 +328,6 @@ export class ContentService implements AfterInitAware {
             ? this.persistenceLayer.deleteFromTree(store, path, docId, variant, transactionId)
             : failure(new MissingDocIdError(ContentType.TREE, store));
       }
-
-      return success(Option.none());
     });
   }
 
@@ -537,7 +534,5 @@ export class ContentService implements AfterInitAware {
       case ContentType.TREE:
         return this.persistenceLayer.prepareTreeRepo(contentSchema);
     }
-
-    return success();
   }
 }

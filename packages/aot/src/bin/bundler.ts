@@ -9,6 +9,7 @@ import typescript from '@rollup/plugin-typescript';
 import { OuterError } from '@sapphire-cms/core';
 import { getPathWithoutExtension } from '@sapphire-cms/node';
 import { Outcome, Program, program } from 'defectless';
+import ora from 'ora';
 import { ModuleFormat, OutputPluginOption, rollup, RollupBuild, RollupOptions } from 'rollup';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { AotResolvedParams } from './aot-module-params';
@@ -42,6 +43,7 @@ export class Bundler {
 
     this.buildOptions = {
       input: this.entryFile,
+      logLevel: 'silent',
       plugins: [
         alias({
           entries: [
@@ -85,6 +87,11 @@ export class Bundler {
       },
     });
 
+    const spinner = ora({
+      text: 'Preparing Sapphire CMS build...',
+      color: 'cyan',
+    }).start();
+
     return Bundler.createRollup(this.buildOptions).flatMap((build) =>
       program(function* (): Program<void, BundleError> {
         for (const format of this.params.formats) {
@@ -97,23 +104,23 @@ export class Bundler {
             brotliSize: true,
           });
 
-          yield Bundler.write(
-            build,
-            path.join(this.outputDir, `${this.outputFilePrefix}.${ext}`),
-            format,
-            [visualizerPlugin],
-          );
+          spinner.succeed('Sapphire CMS build prepared');
+          spinner.start(`Bundling Sapphire CMS in ${format.toUpperCase()} format...`);
+          const outputFile = path.join(this.outputDir, `${this.outputFilePrefix}.${ext}`);
+          yield Bundler.write(build, outputFile, format, [visualizerPlugin]);
+          spinner.succeed(`Sapphire CMS bundle ${outputFile} successfully created`);
 
           if (this.params.minify) {
-            yield Bundler.write(
-              build,
-              path.join(this.outputDir, `${this.outputFilePrefix}.min.${ext}`),
-              format,
-              [terserPlugin],
-            );
+            spinner.start(`Bundling Sapphire CMS in minified ${format.toUpperCase()} format...`);
+            const minOutputFile = path.join(this.outputDir, `${this.outputFilePrefix}.min.${ext}`);
+            yield Bundler.write(build, minOutputFile, format, [terserPlugin]);
+            spinner.succeed(`Sapphire CMS bundle ${minOutputFile} successfully created`);
           }
         }
-      }, this).finally(() => Bundler.closeBuild(build)),
+      }, this).finally(() => {
+        spinner.stop();
+        return Bundler.closeBuild(build);
+      }),
     );
   }
 

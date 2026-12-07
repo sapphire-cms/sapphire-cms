@@ -30,12 +30,14 @@ import {
   FsError,
   loadModuleFromFile,
   loadYaml,
+  logo,
   ModuleLoadingError,
   printError,
   resolveYamlFile,
   writeTextFileSafeDir,
   YamlParsingError,
 } from '@sapphire-cms/node';
+import chalk from 'chalk';
 import { failure, Outcome, program, Program } from 'defectless';
 import { Eta } from 'eta';
 import * as packageJson from '../../package.json';
@@ -209,7 +211,10 @@ const main = new Command()
             [...platformAdapter.bundle.exclude, ...nodeBuiltins],
             aotParams,
           );
+
+          console.log(`\n${logo(packageJson.version)}\n`);
           yield bundler.buildAll();
+          console.log(chalk.green.bold('\n✔ Sapphire CMS build completed successfully'));
         }
       }
     }).match(
@@ -254,7 +259,6 @@ function createBootstrap(
     'node.module.js',
   );
 
-  // TODO: import types from node package and type it
   const nodeModuleConfig = {
     root,
     configFile: configFilename,

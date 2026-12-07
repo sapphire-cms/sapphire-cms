@@ -54,6 +54,14 @@ export class MissingDocumentError extends DomainError {
   }
 }
 
+export class DocumentAlreadyExistError extends DomainError {
+  public readonly _tag = 'DocumentAlreadyExistError';
+
+  constructor(docRef: DocumentReference) {
+    super(`Document ${docRef.toString()} already exist`);
+  }
+}
+
 export class InvalidDocumentError extends DomainError {
   public readonly _tag = 'InvalidDocumentError';
 

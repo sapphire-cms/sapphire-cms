@@ -6,9 +6,8 @@
     "strict": true,
     "noImplicitReturns": true,
     "noUnusedLocals": true,
-    "declaration": true,
-    "declarationMap": true,
-    "emitDeclarationOnly": true,
+    "declaration": false,
+    "declarationMap": false,
     "noEmitOnError": true,
     "experimentalDecorators": true
   }

@@ -10,15 +10,15 @@ export const SchemaCommand: CliCommand = (program: Command, invocationDir: strin
     .command('list')
     .alias('ls')
     .description('List existing content schemas.')
-    .action(async (_opts: object, command: Command) => {
-      const commandOptions: CommandOptions = command.optsWithGlobals() as CommandOptions;
+    .action(async (_opts, command) => {
+      const commandOptions = command.optsWithGlobals() as CommandOptions;
 
       const cliArgs: Args = {
         cmd: Cmd.list_schemas,
-        credential: commandOptions.credential,
+        opts: commandOptions,
       };
 
-      await cmsExecutor(invocationDir, cliArgs, commandOptions.profile);
+      await cmsExecutor(invocationDir, cliArgs);
     });
 
   schemaCmd

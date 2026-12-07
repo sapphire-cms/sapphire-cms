@@ -9,6 +9,7 @@ import {
   Credential,
   DEFAULT_MODULE_NAME,
   Document,
+  DocumentAlreadyExistError,
   DocumentContent,
   DocumentReference,
   DocumentReferenceParsingError,
@@ -31,13 +32,7 @@ import {
 import { FileError, FsError, printError, readMedia } from '@sapphire-cms/node';
 import chalk from 'chalk';
 import { failure, Outcome, Program, program, success } from 'defectless';
-import {
-  Cmd,
-  optsFromArray,
-  ProcessError,
-  TextFormParseError,
-  DocumentAlreadyExistError,
-} from '../common';
+import { Cmd, optsFromArray, ProcessError, TextFormParseError } from '../common';
 import { CliModuleParams } from './cli.module';
 import { renderContentSchemas, renderDocument } from './render';
 import { TextFormService } from './services';
@@ -47,15 +42,7 @@ const IN_DOC_COMMAND_PATTERN = /cmd:new(?:\s+([^\s]+))?/;
 export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams> {
   public readonly framework = Framework.NONE;
 
-  constructor(
-    private readonly params: {
-      cmd: string;
-      args: string[];
-      opts: string[];
-      credential: string | undefined;
-      editor: string | undefined;
-    },
-  ) {
+  constructor(private readonly params: CliModuleParams) {
     super();
   }
 

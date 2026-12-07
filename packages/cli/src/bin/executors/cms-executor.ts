@@ -5,17 +5,17 @@ import {
   id,
   Id,
   matchError,
+  module,
   ModuleConfig,
   ModulesConfig,
   Option,
   ZCmsConfigSchema,
-  module,
 } from '@sapphire-cms/core';
 import {
-  findYamlFile,
   FsError,
   loadYaml,
   printError,
+  resolveYamlFile,
   rmDirectory,
   writeTextFileSafeDir,
   YamlParsingError,
@@ -23,15 +23,19 @@ import {
 import { failure, Program, program } from 'defectless';
 import { temporaryFile } from 'tempy';
 import * as yaml from 'yaml';
-import { CommandOptions, CmsConfigMissingError, optsToArray, ProcessError } from '../../common';
+import {
+  Cmd,
+  CmsConfigMissingError,
+  CommandOptions,
+  optsToArray,
+  ProcessError,
+} from '../../common';
 import { startSapphireNode } from '../shared';
 
 export type Args = {
-  cmd: string;
+  cmd: Cmd;
   args?: string[];
   opts?: CommandOptions;
-  profile?: string;
-  credential?: string;
 };
 
 function findModuleConfig(modulesConfig: ModulesConfig, moduleName: Id): ModuleConfig {
@@ -51,13 +55,26 @@ function findModuleConfig(modulesConfig: ModulesConfig, moduleName: Id): ModuleC
   return newModuleConfig;
 }
 
-export function cmsExecutor(invocationDir: string, cliArgs: Args, profile?: string): Promise<void> {
+export function cmsExecutor(invocationDir: string, cliArgs: Args): Promise<void> {
   const cliConfig = {
     cmd: cliArgs.cmd,
     args: cliArgs.args,
     opts: cliArgs.opts ? optsToArray(cliArgs.opts) : [],
-    credential: cliArgs.credential,
+    credential: cliArgs.opts?.credential,
+    editor: cliArgs.opts?.editor,
   };
+
+  let configFilename: string;
+  if (cliArgs.opts?.config) {
+    configFilename = path.resolve(invocationDir, cliArgs.opts.config);
+  } else if (cliArgs.opts?.profile) {
+    configFilename = path.resolve(
+      invocationDir,
+      `./sapphire-cms.config.${cliArgs.opts?.profile}.yaml`,
+    );
+  } else {
+    configFilename = path.resolve(invocationDir, './sapphire-cms.config.yaml');
+  }
 
   const tmpConfigFile = temporaryFile({ name: 'sapphire-cms.config.yaml' });
 
@@ -65,16 +82,14 @@ export function cmsExecutor(invocationDir: string, cliArgs: Args, profile?: stri
     void,
     FsError | YamlParsingError | ProcessError | CmsConfigMissingError
   > {
-    // TODO: resolve by profile
-    const foundFile: Option<string> = yield findYamlFile(
-      path.resolve(invocationDir, 'sapphire-cms.config'),
-    );
+    const configFilenameOption: Option<string> = yield resolveYamlFile(configFilename);
 
-    if (Option.isNone(foundFile)) {
-      return failure(new CmsConfigMissingError(invocationDir));
+    if (Option.isNone(configFilenameOption)) {
+      return failure(new CmsConfigMissingError(`Missing CMS config file ${configFilename}`));
     }
 
-    const cmsConfigFile = foundFile.value;
+    const cmsConfigFile = configFilenameOption.value;
+
     const cmsConfig: CmsConfig = yield loadYaml(cmsConfigFile, ZCmsConfigSchema);
 
     const cliModuleConfig = findModuleConfig(cmsConfig.config, id`cli`);
@@ -95,7 +110,7 @@ export function cmsExecutor(invocationDir: string, cliArgs: Args, profile?: stri
     // Write tmp config file
     yield writeTextFileSafeDir(tmpConfigFile, yaml.stringify(tmpCmsConfig));
 
-    return startSapphireNode(invocationDir, tmpConfigFile, profile);
+    return startSapphireNode(invocationDir, tmpConfigFile);
   })
     .finally(() => rmDirectory(path.dirname(tmpConfigFile), true))
     .match(

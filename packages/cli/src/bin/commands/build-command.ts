@@ -21,9 +21,8 @@ export const BuildCommand: CliCommand = (main: Command, invocationDir: string) =
       '-c, --config <file>',
       'Absolute or relative path (to the root) to the configuration file.',
     )
-    .action(async (dir, opts, command: Command<[string]>) => {
-      const config = opts.config;
-      const { profile } = command.optsWithGlobals() as CommandOptions;
+    .action(async (dir, _opts, command) => {
+      const { config, profile } = command.optsWithGlobals() as CommandOptions;
 
       const buildBinary = path.resolve(
         invocationDir,

@@ -1,5 +1,12 @@
 import { expect, test } from 'vitest';
-import { CmsConfig, id, module, overloadCmsConfig } from '../../src';
+import {
+  CmsConfig,
+  Context,
+  id,
+  interpolateModulesConfig,
+  module,
+  overloadCmsConfig,
+} from '../../src';
 
 test('overloadCmsConfig', () => {
   const baseConfig: CmsConfig = {
@@ -99,4 +106,76 @@ test('overloadCmsConfig', () => {
   const result = overloadCmsConfig(baseConfig, overloadConfig);
 
   expect(result).toEqual(expected);
+});
+
+test('interpolateModulesConfig', () => {
+  const originalConfig: CmsConfig = {
+    config: {
+      modules: [
+        {
+          module: id`cli`,
+          config: {
+            editor: '${env.EDITOR}',
+          },
+        },
+        {
+          module: id`node`,
+          config: {
+            dataDir: './sapphire-cms-data',
+            ssl: '${env.SSL}',
+          },
+        },
+        {
+          module: id`github`,
+          config: {
+            owner: 'sapphire-cms',
+            repo: 'sapphire-cms-docs',
+            branch: 'master',
+            personalAccessToken: '${env.GITHUB_PERSONAL_ACCESS_TOKEN}',
+          },
+        },
+      ],
+    },
+    layers: {},
+  };
+
+  const context: Context = {
+    env: {
+      EDITOR: 'gedit',
+      GITHUB_PERSONAL_ACCESS_TOKEN: '123456789',
+    },
+  };
+
+  const expected: CmsConfig = {
+    config: {
+      modules: [
+        {
+          module: id`cli`,
+          config: {
+            editor: 'gedit',
+          },
+        },
+        {
+          module: id`node`,
+          config: {
+            dataDir: './sapphire-cms-data',
+            ssl: '',
+          },
+        },
+        {
+          module: id`github`,
+          config: {
+            owner: 'sapphire-cms',
+            repo: 'sapphire-cms-docs',
+            branch: 'master',
+            personalAccessToken: '123456789',
+          },
+        },
+      ],
+    },
+    layers: {},
+  };
+
+  const interpolated = interpolateModulesConfig(originalConfig, context);
+  expect(interpolated).toEqual(expected);
 });

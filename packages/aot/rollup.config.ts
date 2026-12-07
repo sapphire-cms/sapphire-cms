@@ -39,6 +39,8 @@ const config: rollup.RollupOptions[] = [
       'eta',
       'url',
       'rollup',
+      'chalk',
+      'ora',
       '@rollup/plugin-typescript',
       '@rollup/plugin-node-resolve',
       '@rollup/plugin-commonjs',

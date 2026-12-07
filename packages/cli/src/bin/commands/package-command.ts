@@ -17,16 +17,16 @@ export const PackageCommand: CliCommand = (program: Command, invocationDir: stri
       '<packages...>',
       'List of package names (without "@sapphire-cms/"). Example: "github"',
     )
-    .action(async (packages: string[], _opts: object, command: Command<[string[]]>) => {
-      const commandOptions: CommandOptions = command.optsWithGlobals() as CommandOptions;
+    .action(async (packages, _opts, command) => {
+      const commandOptions = command.optsWithGlobals() as CommandOptions;
 
       const cliArgs: Args = {
         cmd: Cmd.package_install,
         args: packages,
-        credential: commandOptions.credential,
+        opts: commandOptions,
       };
 
-      await cmsExecutor(invocationDir, cliArgs, commandOptions.profile);
+      await cmsExecutor(invocationDir, cliArgs);
     });
 
   packageCmd
@@ -37,15 +37,15 @@ export const PackageCommand: CliCommand = (program: Command, invocationDir: stri
       '<packages...>',
       'List of package names (without "@sapphire-cms/"). Example: "github"',
     )
-    .action(async (packages: string[], _opts: object, command: Command<[string[]]>) => {
-      const commandOptions: CommandOptions = command.optsWithGlobals() as CommandOptions;
+    .action(async (packages, _opts, command) => {
+      const commandOptions = command.optsWithGlobals() as CommandOptions;
 
       const cliArgs: Args = {
         cmd: Cmd.package_remove,
         args: packages,
-        credential: commandOptions.credential,
+        opts: commandOptions,
       };
 
-      await cmsExecutor(invocationDir, cliArgs, commandOptions.profile);
+      await cmsExecutor(invocationDir, cliArgs);
     });
 };

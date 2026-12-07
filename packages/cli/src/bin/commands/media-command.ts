@@ -16,17 +16,16 @@ export const MediaCommand: CliCommand = (program: Command, invocationDir: string
     .option('-t, --title <string>', 'Human-readable title for the media')
     .option('-a, --alt <string>', 'Alternative text used for accessibility and screen readers')
     .option('-c, --caption <string>', 'Visible caption displayed alongside the media')
-    .action(async (file: string, opts: CommandOptions, command: Command<[string]>) => {
-      const commandOptions: CommandOptions = command.optsWithGlobals() as CommandOptions;
+    .action(async (file, _opts, command) => {
+      const commandOptions = command.optsWithGlobals() as CommandOptions;
       file = path.resolve(invocationDir, file);
 
       const cliArgs: Args = {
         cmd: Cmd.media_create,
         args: [file],
-        opts,
-        credential: commandOptions.credential,
+        opts: commandOptions,
       };
 
-      await cmsExecutor(invocationDir, cliArgs, commandOptions.profile);
+      await cmsExecutor(invocationDir, cliArgs);
     });
 };

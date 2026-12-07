@@ -14,16 +14,16 @@ export const DocumentCommand: CliCommand = (program: Command, invocationDir: str
     .alias('ls')
     .description('List all documents in the store')
     .argument('<store>', 'Store name')
-    .action(async (store: string, _opts: object, command: Command<[string]>) => {
-      const commandOptions: CommandOptions = command.optsWithGlobals() as CommandOptions;
+    .action(async (store, _opts, command) => {
+      const commandOptions = command.optsWithGlobals() as CommandOptions;
 
       const cliArgs: Args = {
         cmd: Cmd.document_list,
         args: [store],
-        credential: commandOptions.credential,
+        opts: commandOptions,
       };
 
-      await cmsExecutor(invocationDir, cliArgs, commandOptions.profile);
+      await cmsExecutor(invocationDir, cliArgs);
     });
 
   documentCmd
@@ -34,17 +34,16 @@ export const DocumentCommand: CliCommand = (program: Command, invocationDir: str
     .option('-p, --path <path>', 'Slash "/" separated path. Only for tree stores.')
     .option('-d, --doc <docId>', 'Document ID')
     .option('-v, --variant <variant>', 'Variant of the document.')
-    .action(async (store, opts: CommandOptions, command: Command<[string]>) => {
-      const commandOptions: CommandOptions = command.optsWithGlobals() as CommandOptions;
+    .action(async (store, _opts, command) => {
+      const commandOptions = command.optsWithGlobals() as CommandOptions;
 
       const cliArgs: Args = {
         cmd: Cmd.document_print,
         args: [store],
-        opts,
-        credential: commandOptions.credential,
+        opts: commandOptions,
       };
 
-      await cmsExecutor(invocationDir, cliArgs, commandOptions.profile);
+      await cmsExecutor(invocationDir, cliArgs);
     });
 
   documentCmd
@@ -59,17 +58,16 @@ export const DocumentCommand: CliCommand = (program: Command, invocationDir: str
       '-e, --editor <editor>',
       'Text editor to use. This option overrides editor in defined in configuration file.',
     )
-    .action(async (store, opts: CommandOptions, command: Command<[string]>) => {
-      const commandOptions: CommandOptions = command.optsWithGlobals() as CommandOptions;
+    .action(async (store, _opts, command) => {
+      const commandOptions = command.optsWithGlobals() as CommandOptions;
 
       const cliArgs: Args = {
         cmd: Cmd.document_create,
         args: [store],
-        opts,
-        credential: commandOptions.credential,
+        opts: commandOptions,
       };
 
-      await cmsExecutor(invocationDir, cliArgs, commandOptions.profile);
+      await cmsExecutor(invocationDir, cliArgs);
     });
 
   documentCmd
@@ -84,17 +82,16 @@ export const DocumentCommand: CliCommand = (program: Command, invocationDir: str
       '-e, --editor <editor>',
       'Text editor to use. This option overrides editor in defined in configuration file.',
     )
-    .action(async (store, opts: CommandOptions, command: Command<[string]>) => {
-      const commandOptions: CommandOptions = command.optsWithGlobals() as CommandOptions;
+    .action(async (store, _opts, command) => {
+      const commandOptions = command.optsWithGlobals() as CommandOptions;
 
       const cliArgs: Args = {
         cmd: Cmd.document_edit,
         args: [store],
-        opts,
-        credential: commandOptions.credential,
+        opts: commandOptions,
       };
 
-      await cmsExecutor(invocationDir, cliArgs, commandOptions.profile);
+      await cmsExecutor(invocationDir, cliArgs);
     });
 
   documentCmd
@@ -106,17 +103,16 @@ export const DocumentCommand: CliCommand = (program: Command, invocationDir: str
       '-e, --editor <editor>',
       'Text editor to use. This option overrides editor in defined in configuration file.',
     )
-    .action(async (ref, opts: CommandOptions, command: Command<[string]>) => {
-      const commandOptions: CommandOptions = command.optsWithGlobals() as CommandOptions;
+    .action(async (ref, _opts, command) => {
+      const commandOptions = command.optsWithGlobals() as CommandOptions;
 
       const cliArgs: Args = {
         cmd: Cmd.document_ref_edit,
         args: [ref],
-        opts,
-        credential: commandOptions.credential,
+        opts: commandOptions,
       };
 
-      await cmsExecutor(invocationDir, cliArgs, commandOptions.profile);
+      await cmsExecutor(invocationDir, cliArgs);
     });
 
   documentCmd
@@ -127,17 +123,16 @@ export const DocumentCommand: CliCommand = (program: Command, invocationDir: str
     .option('-p, --path <path>', 'Slash "/" separated path. Only for tree stores.')
     .option('-d, --doc <docId>', 'Document ID')
     .option('-v, --variant <variant>', 'Variant of the document.')
-    .action(async (store, opts: CommandOptions, command: Command<[string]>) => {
-      const commandOptions: CommandOptions = command.optsWithGlobals() as CommandOptions;
+    .action(async (store, _opts, command) => {
+      const commandOptions = command.optsWithGlobals() as CommandOptions;
 
       const cliArgs: Args = {
         cmd: Cmd.document_delete,
         args: [store],
-        opts,
-        credential: commandOptions.credential,
+        opts: commandOptions,
       };
 
-      await cmsExecutor(invocationDir, cliArgs, commandOptions.profile);
+      await cmsExecutor(invocationDir, cliArgs);
     });
 
   documentCmd
@@ -148,16 +143,15 @@ export const DocumentCommand: CliCommand = (program: Command, invocationDir: str
     .option('-p, --path <path>', 'Slash "/" separated path. Only for tree stores.')
     .option('-d, --doc <docId>', 'Document ID')
     .option('-v, --variant <variant>', 'Variant of the document.')
-    .action(async (store, opts: CommandOptions, command: Command<[string]>) => {
-      const commandOptions: CommandOptions = command.optsWithGlobals() as CommandOptions;
+    .action(async (store, _opts, command) => {
+      const commandOptions = command.optsWithGlobals() as CommandOptions;
 
       const cliArgs: Args = {
         cmd: Cmd.document_publish,
         args: [store],
-        opts,
-        credential: commandOptions.credential,
+        opts: commandOptions,
       };
 
-      await cmsExecutor(invocationDir, cliArgs, commandOptions.profile);
+      await cmsExecutor(invocationDir, cliArgs);
     });
 };

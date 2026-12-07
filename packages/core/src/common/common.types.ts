@@ -30,9 +30,8 @@ export type UnknownParamDefs = readonly ParamDef[];
 
 export type AnyParams = Record<string, AnyParamType | AnyParamType[]>;
 
-export function getBuildParamsType<
-  TParamDefs extends readonly ParamDef[],
-  Params extends BuildParams<TParamDefs>,
->(_paramDefs: TParamDefs): Params {
-  return null as unknown as Params;
+export function getBuildParamsType<const TParamDefs extends readonly ParamDef[]>(
+  _paramDefs: TParamDefs,
+): BuildParams<TParamDefs> {
+  return null as unknown as BuildParams<TParamDefs>;
 }

@@ -12,13 +12,13 @@ export const BackupCommand: CliCommand = (main: Command, invocationDir: string) 
 
       const cliArgs: Args = {
         cmd: Cmd.cms_backup,
-        credential: commandOptions.credential,
+        opts: commandOptions,
       };
 
       // Kill signals will be handled by child process
       process.on('SIGINT', () => {});
       process.on('SIGTERM', () => {});
 
-      await cmsExecutor(invocationDir, cliArgs, commandOptions.profile);
+      await cmsExecutor(invocationDir, cliArgs);
     });
 };

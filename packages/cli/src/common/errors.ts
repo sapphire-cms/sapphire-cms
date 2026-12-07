@@ -1,4 +1,4 @@
-import { DocumentReference, OuterError } from '@sapphire-cms/core';
+import { OuterError } from '@sapphire-cms/core';
 
 export class ProcessError extends OuterError {
   public readonly _tag = 'ProcessError';
@@ -11,8 +11,8 @@ export class ProcessError extends OuterError {
 export class CmsConfigMissingError extends OuterError {
   public readonly _tag = 'CmsConfigMissingError';
 
-  constructor(invocationDir: string) {
-    super(`Folder ${invocationDir} do not contains CMS config file sapphire-cms.config.yaml`);
+  constructor(configFilename: string) {
+    super(`CMS config file ${configFilename} is missing`);
   }
 }
 
@@ -21,13 +21,5 @@ export class TextFormParseError extends OuterError {
 
   constructor(cause?: unknown) {
     super('Failed to parse TextForm', cause);
-  }
-}
-
-export class DocumentAlreadyExistError extends OuterError {
-  public readonly _tag = 'DocumentAlreadyExistError';
-
-  constructor(docRef: DocumentReference) {
-    super(`Document ${docRef.toString()} already exist`);
   }
 }

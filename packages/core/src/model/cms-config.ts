@@ -1,4 +1,4 @@
-import { deepClone } from '../common';
+import { Context, deepClone, interpolate } from '../common';
 import { Id, ModuleReferenceKey } from '../kernel';
 
 export interface ModuleConfig {
@@ -54,4 +54,26 @@ export function overloadCmsConfig(base: CmsConfig, overload: CmsConfig): CmsConf
   }
 
   return result;
+}
+
+export function interpolateModulesConfig(cmsConfig: CmsConfig, context: Context): CmsConfig {
+  const clone = deepClone(cmsConfig);
+
+  for (const moduleConfig of clone.config.modules) {
+    const config = moduleConfig.config;
+
+    for (const [key, value] of Object.entries(config)) {
+      if (typeof value === 'string') {
+        config[key] = interpolate(value, context);
+      } else if (Array.isArray(value)) {
+        config[key] = value.map((item) =>
+          typeof item === 'string' ? interpolate(item, context) : item,
+        );
+      } else {
+        config[key] = value;
+      }
+    }
+  }
+
+  return clone;
 }

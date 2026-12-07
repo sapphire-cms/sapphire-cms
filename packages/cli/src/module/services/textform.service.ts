@@ -78,7 +78,7 @@ export class TextFormService {
 
     for (const fieldSchema of this.contentSchema.fields) {
       const example = fieldSchema.example || fieldSchema.type.example;
-      const values = previousInput[fieldSchema.name] || (example ? [example] : []);
+      const values = previousInput[fieldSchema.name] || [];
 
       const formField: TextFormField<typeof fieldSchema.type.castTo> = {
         name: fieldSchema.name,

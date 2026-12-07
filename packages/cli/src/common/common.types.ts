@@ -1,6 +1,7 @@
 export type CommandOptions = {
   profile?: string;
   credential?: string;
+  config?: string;
   [key: string]: string | number | boolean | undefined;
 };
 

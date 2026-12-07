@@ -21,7 +21,7 @@ export class SecurityService {
   public authorizingPort<
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     F extends (...args: any[]) => any,
-    E extends Throwable, // TODO: find the way to constrain E to extends AuthorizationError
+    E extends Throwable,
     W extends (...args: Parameters<F>) => Outcome<ReturnType<F>, E> = (
       ...args: Parameters<F>
     ) => Outcome<ReturnType<F>, E>,

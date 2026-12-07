@@ -20,10 +20,10 @@ export const StartCommand: CliCommand = (main: Command, invocationDir: string) =
       'Absolute or relative path (to the root) to the configuration file.',
       './sapphire-cms.config.yaml',
     )
-    .action(async (dir, opts, command: Command<[string]>) => {
+    .action(async (dir, _opts, command) => {
       const { config, profile } = command.optsWithGlobals() as CommandOptions;
 
-      return startSapphireNode(invocationDir, config as string, profile).match(
+      return startSapphireNode(dir || invocationDir, config, profile).match(
         () => {},
         (err) => {
           printError(err);
