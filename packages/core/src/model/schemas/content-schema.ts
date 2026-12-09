@@ -1,4 +1,4 @@
-import { AnyParams, deepClone } from '../../common';
+import { UnknownParams, deepClone } from '../../common';
 import {
   CapabilityReferenceKey,
   DEFAULT_MODULE_NAME,
@@ -10,20 +10,21 @@ import { ContentType } from '../common';
 
 export type FieldTypeSchema = {
   name: CapabilityReferenceKey;
-  params: AnyParams;
+  params: UnknownParams;
 };
 
 export type FieldValidatorSchema = {
   name: CapabilityReferenceKey;
-  params: AnyParams;
+  params: UnknownParams;
 };
 
-// TODO: add default value
 export type FieldSchema = {
   name: Id;
   label?: string;
   description?: string;
-  example?: string;
+  example?: string | number;
+  // TODO: validate that default & example matches type
+  default?: string | number | boolean;
   type: FieldTypeSchema;
   isList: boolean;
   required: boolean;

@@ -1,7 +1,7 @@
 import { Throwable } from '../common';
 
-export class CmsStartupError extends Throwable {
-  public readonly _tag = 'CmsStartupError';
+export class CmsInitializationError extends Throwable {
+  public readonly _tag = 'CmsInitializationError';
 
   constructor(message: string, cause?: unknown) {
     super(message, cause);

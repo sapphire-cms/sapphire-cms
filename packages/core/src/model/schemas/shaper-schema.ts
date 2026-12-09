@@ -1,9 +1,9 @@
-import { AnyParams } from '../../common';
+import { UnknownParams } from '../../common';
 import { CapabilityReferenceKey, Id } from '../../kernel';
 
 export type FieldShaperSchema = {
   fieldShaper: CapabilityReferenceKey;
-  params: AnyParams;
+  params: UnknownParams;
 };
 
 export type FieldPipelineSchema = {

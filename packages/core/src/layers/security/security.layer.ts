@@ -1,5 +1,5 @@
 import { Outcome } from 'defectless';
-import { AnyParams } from '../../common';
+import { UnknownParams } from '../../common';
 import {
   AuthenticationMethod,
   Authorization,
@@ -9,7 +9,8 @@ import {
   SecurityError,
 } from '../../kernel';
 
-export interface SecurityLayer<Metadata, Config extends AnyParams | undefined = undefined>
+// TODO: parameter name Metadata is unclear, rename it to something meaningful
+export interface SecurityLayer<Metadata, Config extends UnknownParams | undefined = undefined>
   extends Layer<Config> {
   authenticationMethod: AuthenticationMethod;
   parseAuthorization(credential?: Credential): Outcome<Authorization<Metadata>, SecurityError>;

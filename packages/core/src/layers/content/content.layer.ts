@@ -1,10 +1,10 @@
-import { AnyParams } from '../../common';
+import { UnknownParams } from '../../common';
 import { Layer } from '../../kernel';
-import { AnySapphireFieldTypeClass } from './fields-typing.types';
-import { AnySapphireFieldValidatorClass } from './fields-validation.types';
+import { UnknownSapphireFieldTypeClass } from './fields-typing.types';
+import { UnknownSapphireFieldValidatorClass } from './fields-validation.types';
 
-export interface ContentLayer<Config extends AnyParams | undefined = undefined>
+export interface ContentLayer<Config extends UnknownParams | undefined = undefined>
   extends Layer<Config> {
-  fieldTypeFactories?: AnySapphireFieldTypeClass[];
-  fieldValueValidatorFactories?: AnySapphireFieldValidatorClass[];
+  fieldTypeFactories?: UnknownSapphireFieldTypeClass[];
+  fieldValueValidatorFactories?: UnknownSapphireFieldValidatorClass[];
 }

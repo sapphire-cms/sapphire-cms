@@ -1,7 +1,12 @@
 import { z } from 'zod/mini';
 import { DEFAULT_MODULE_NAME, Id, id } from '../kernel';
 import { ContentType, FieldTypeSchema, FieldValidatorSchema } from '../model';
-import { ZCapabilityReferenceSchema, ZIdSchema, ZParamsSchema } from './common';
+import {
+  ZCapabilityReferenceSchema,
+  ZIdSchema,
+  ZParamsSchema,
+  ZPrimitiveScalarSchema,
+} from './common';
 
 const ZFieldTypeSchema = z.object({
   name: ZCapabilityReferenceSchema,
@@ -17,7 +22,8 @@ type FieldShape = {
   name: Id;
   label?: string;
   description?: string;
-  example?: string;
+  example?: string | number;
+  default?: string | number | boolean;
   type: z.infer<typeof ZFieldTypeSchema>;
   isList: boolean;
   required: boolean;
@@ -32,7 +38,8 @@ const ZFieldSchema: z.ZodMiniType<FieldShape> = z.lazy(() =>
       name: ZIdSchema,
       label: z.optional(z.string()),
       description: z.optional(z.string()),
-      example: z.optional(z.string()),
+      example: z.optional(z.union([z.string(), z.number()])),
+      default: z.optional(ZPrimitiveScalarSchema),
       type: z.union([
         z.pipe(
           ZCapabilityReferenceSchema,

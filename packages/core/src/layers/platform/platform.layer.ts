@@ -1,9 +1,9 @@
 import { Outcome } from 'defectless';
-import { AnyParams, Throwable } from '../../common';
+import { UnknownParams, Throwable } from '../../common';
 import { Env, Framework, HttpLayer, Layer, PlatformError, TaskFn, TaskState } from '../../kernel';
 import { WebModule } from '../../model';
 
-export interface PlatformLayer<Config extends AnyParams | undefined = undefined>
+export interface PlatformLayer<Config extends UnknownParams | undefined = undefined>
   extends Layer<Config> {
   acceptedAdapters: string[];
   supportedFrameworks: Framework[];

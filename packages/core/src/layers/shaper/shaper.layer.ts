@@ -1,10 +1,10 @@
-import { AnyParams } from '../../common';
+import { UnknownParams } from '../../common';
 import { Layer } from '../../kernel';
 import { DocumentShaper } from './document-shaper';
-import { AnySapphireFieldShaperClass } from './field-shaping.types';
+import { UnknownSapphireFieldShaperClass } from './field-shaping.types';
 
-export interface ShaperLayer<Config extends AnyParams | undefined = undefined>
+export interface ShaperLayer<Config extends UnknownParams | undefined = undefined>
   extends Layer<Config> {
-  fieldShaperFactories: AnySapphireFieldShaperClass[];
+  fieldShaperFactories: UnknownSapphireFieldShaperClass[];
   documentShapers: Map<string, DocumentShaper>;
 }

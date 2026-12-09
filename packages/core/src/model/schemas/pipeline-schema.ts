@@ -1,9 +1,9 @@
-import { AnyParams } from '../../common';
+import { UnknownParams } from '../../common';
 import { ModuleReferenceKey, Id, CapabilityReferenceKey } from '../../kernel';
 
 export type PipelineRenderer = {
   name: CapabilityReferenceKey;
-  params: AnyParams;
+  params: UnknownParams;
 };
 
 export type PipelineSchema = {

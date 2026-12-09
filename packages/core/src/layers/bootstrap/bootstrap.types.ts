@@ -13,7 +13,7 @@ import { ShaperLayer } from '../shaper';
 import { BootstrapLayer } from './bootstrap.layer';
 
 export type ModuleMetadata<
-  TParamDefs extends readonly ParamDef[] = UnknownParamDefs,
+  TParamDefs extends readonly ParamDef[],
   TParams extends BuildParams<TParamDefs> = BuildParams<TParamDefs>,
 > = {
   name: string;
@@ -34,10 +34,9 @@ export type ModuleMetadata<
   };
 };
 
-export interface SapphireModuleClass<
-  TParamDefs extends readonly ParamDef[] = UnknownParamDefs,
-  TParams extends BuildParams<TParamDefs> = BuildParams<TParamDefs>,
-> {
-  new (params: TParams): unknown;
-  __moduleMetadata?: ModuleMetadata<TParamDefs, TParams>;
+export interface SapphireModuleClass<TParamDefs extends readonly ParamDef[] = UnknownParamDefs> {
+  new (params: BuildParams<TParamDefs>): unknown;
+  __moduleMetadata?: ModuleMetadata<TParamDefs>;
 }
+
+export type UnknownSapphireModuleClass = new (params: never) => unknown;

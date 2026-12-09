@@ -1,15 +1,14 @@
-import { BuildParams, ParamDef, UnknownParamDefs } from '../../common';
+import { BuildParams, ParamDef } from '../../common';
 import { IRenderer } from './renderer';
 
-export type RendererMetadata<TParamDefs extends readonly ParamDef[] = UnknownParamDefs> = {
+export type RendererMetadata<TParamDefs extends readonly ParamDef[]> = {
   name: string;
   params: TParamDefs;
 };
 
-export interface SapphireRendererClass<
-  TParamDefs extends readonly ParamDef[] = UnknownParamDefs,
-  TParams extends BuildParams<TParamDefs> = BuildParams<TParamDefs>,
-> {
-  new (params: TParams): IRenderer;
+export interface SapphireRendererClass<TParamDefs extends readonly ParamDef[]> {
+  new (params: BuildParams<TParamDefs>): IRenderer;
   __rendererMetadata?: RendererMetadata<TParamDefs>;
 }
+
+export type UnknownSapphireRendererClass = new (params: never) => IRenderer;

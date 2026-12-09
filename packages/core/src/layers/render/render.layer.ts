@@ -1,8 +1,8 @@
-import { AnyParams } from '../../common';
+import { UnknownParams } from '../../common';
 import { Layer } from '../../kernel';
-import { SapphireRendererClass } from './render-typing.types';
+import { UnknownSapphireRendererClass } from './render-typing.types';
 
-export interface RenderLayer<Config extends AnyParams | undefined = undefined>
+export interface RenderLayer<Config extends UnknownParams | undefined = undefined>
   extends Layer<Config> {
-  rendererFactories?: SapphireRendererClass[];
+  rendererFactories?: UnknownSapphireRendererClass[];
 }

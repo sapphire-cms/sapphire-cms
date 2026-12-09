@@ -1,6 +1,6 @@
-import { AnyParams } from '../common';
+import { UnknownParams } from '../common';
 
-export interface Layer<Config extends AnyParams | undefined = undefined> {
+export interface Layer<Config extends UnknownParams | undefined = undefined> {
   new?(config: Config): undefined;
 }
 

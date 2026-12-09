@@ -1,7 +1,7 @@
 import { failure, Outcome, Program, program, success, SyncOutcome, SyncProgram } from 'defectless';
-import { AnyParams } from '../common';
+import { UnknownParams } from '../common';
 import {
-  CmsStartupError,
+  CmsInitializationError,
   DeliveryError,
   ModuleReferenceKey,
   RenderError,
@@ -30,7 +30,7 @@ export class DocumentRenderPipeline {
     pipelineSchema: PipelineSchema,
     publicHydratedContentSchemas: Map<CapabilityReferenceKey, HydratedContentSchema>,
     rendererFactories: Map<CapabilityReferenceKey, RendererFactory>,
-    deliveryLayers: Map<ModuleReferenceKey, DeliveryLayer<AnyParams>>,
+    deliveryLayers: Map<ModuleReferenceKey, DeliveryLayer<UnknownParams>>,
     documentShapers: Map<CapabilityReferenceKey, DocumentShaper>,
   ): SyncOutcome<
     DocumentRenderPipeline,
@@ -38,7 +38,7 @@ export class DocumentRenderPipeline {
     | UnknownRendererError
     | UnknownDocumentShaperError
     | UnknownDeliveryLayerError
-    | CmsStartupError
+    | CmsInitializationError
   > {
     return program(function* (): SyncProgram<
       DocumentRenderPipeline,
@@ -46,7 +46,7 @@ export class DocumentRenderPipeline {
       | UnknownRendererError
       | UnknownDocumentShaperError
       | UnknownDeliveryLayerError
-      | CmsStartupError
+      | CmsInitializationError
     > {
       const contentSchema = publicHydratedContentSchemas.get(pipelineSchema.source);
       if (!contentSchema) {
@@ -58,10 +58,22 @@ export class DocumentRenderPipeline {
         return failure(new UnknownRendererError(pipelineSchema.render.name));
       }
 
+      const parsedParams: UnknownParams = yield Outcome.fromSupplier(
+        () => rendererFactory.paramsZodSchema.parse(pipelineSchema.render.params),
+        (parsingError) =>
+          new CmsInitializationError(
+            `Invalid parameters for renderer ${rendererFactory.ref.key}`,
+            parsingError,
+          ),
+      );
+
       const renderer = yield Outcome.fromSupplier(
-        () => rendererFactory.instance(pipelineSchema.render.params),
+        () => rendererFactory.instance(parsedParams),
         (err) =>
-          new CmsStartupError(`Failed to instantiate renderer ${pipelineSchema.render.name}`, err),
+          new CmsInitializationError(
+            `Failed to instantiate renderer ${pipelineSchema.render.name}`,
+            err,
+          ),
       );
 
       const deliveryLayer = deliveryLayers.get(pipelineSchema.target);
@@ -102,7 +114,7 @@ export class DocumentRenderPipeline {
     public readonly contentSchema: HydratedContentSchema,
     private readonly renderer: IRenderer,
     private readonly documentShapers: DocumentShaper[],
-    private readonly deliveryLayer: DeliveryLayer<AnyParams>,
+    private readonly deliveryLayer: DeliveryLayer<UnknownParams>,
   ) {}
 
   public renderDocument(

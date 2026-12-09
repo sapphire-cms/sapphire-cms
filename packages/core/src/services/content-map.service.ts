@@ -8,7 +8,7 @@ import {
   StoreMapDocument,
   VariantMapDocument,
 } from '../cms-stores';
-import { AnyParams, concatErrors, Option } from '../common';
+import { UnknownParams, concatErrors, Option } from '../common';
 import {
   DI_TOKENS,
   DocumentReference,
@@ -36,7 +36,7 @@ import {
 export class ContentMapService {
   constructor(
     @inject(DI_TOKENS.PersistenceLayer)
-    private readonly persistenceLayer: PersistenceLayer<AnyParams>,
+    private readonly persistenceLayer: PersistenceLayer<UnknownParams>,
   ) {}
 
   public getContentMap(): Outcome<Option<ContentMap>, PersistenceError> {

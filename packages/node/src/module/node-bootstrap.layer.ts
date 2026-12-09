@@ -46,7 +46,7 @@ export default class NodeBootstrapLayer implements BootstrapLayer<NodeModulePara
   public getCmsConfig(configRef?: string, profile?: string): Outcome<CmsConfig, BootstrapError> {
     return program(function* (): Program<CmsConfig, FsError | YamlParsingError | BootstrapError> {
       const cmsConfigFile = configRef
-        ? path.resolve(this.workPaths.root, configRef)
+        ? path.resolve(this.workPaths.root!, configRef)
         : this.workPaths.configFile;
 
       const resolved: Option<string> = yield resolveYamlFile(cmsConfigFile);
@@ -60,7 +60,7 @@ export default class NodeBootstrapLayer implements BootstrapLayer<NodeModulePara
       if (profile && profile != config.profile) {
         return failure(
           new BootstrapError(
-            `CMS config in file ${cmsConfigFile} missing entry 'profile: ${config.profile}'`,
+            `CMS config in file ${cmsConfigFile} missing entry 'profile: ${profile}'`,
           ),
         );
       }
@@ -72,7 +72,7 @@ export default class NodeBootstrapLayer implements BootstrapLayer<NodeModulePara
   }
 
   public loadModules(): Outcome<SapphireModuleClass[], BootstrapError> {
-    const nodeModulesPath = path.resolve(this.workPaths.root, 'node_modules');
+    const nodeModulesPath = path.resolve(this.workPaths.root!, 'node_modules');
 
     return program(function* (): Program<
       SapphireModuleClass[],
@@ -150,7 +150,7 @@ export default class NodeBootstrapLayer implements BootstrapLayer<NodeModulePara
   }
 
   public getWebModules(): Outcome<WebModule[], BootstrapError> {
-    const nodeModulesPath = path.resolve(this.workPaths.root, 'node_modules');
+    const nodeModulesPath = path.resolve(this.workPaths.root!, 'node_modules');
 
     return program(function* (): Program<
       WebModule[],
@@ -179,7 +179,7 @@ export default class NodeBootstrapLayer implements BootstrapLayer<NodeModulePara
   }
 
   public getPresets(): Outcome<LoadedPreset[], BootstrapError> {
-    const nodeModulesPath = path.resolve(this.workPaths.root, 'node_modules');
+    const nodeModulesPath = path.resolve(this.workPaths.root!, 'node_modules');
 
     return program(function* (): Program<
       LoadedPreset[],

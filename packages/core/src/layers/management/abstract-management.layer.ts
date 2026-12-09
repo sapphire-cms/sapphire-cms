@@ -1,5 +1,5 @@
 import { Outcome } from 'defectless';
-import { AnyParams, Option } from '../../common';
+import { UnknownParams, Option } from '../../common';
 import {
   AuthorizationError,
   BranchInfo,
@@ -30,7 +30,7 @@ import {
 } from '../../model';
 import { ManagementLayer } from './management.layer';
 
-export abstract class AbstractManagementLayer<Config extends AnyParams | undefined = undefined>
+export abstract class AbstractManagementLayer<Config extends UnknownParams | undefined = undefined>
   implements ManagementLayer<Config>
 {
   public abstract readonly framework: Framework;

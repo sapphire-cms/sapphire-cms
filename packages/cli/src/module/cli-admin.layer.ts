@@ -28,14 +28,7 @@ export class CliAdminLayer extends AbstractAdminLayer<CliModuleParams> {
   private static interruptionHandler: () => Promise<void> | undefined;
   public readonly framework = Framework.NONE;
 
-  constructor(
-    private readonly params: {
-      cmd: string;
-      args: string[];
-      opts: string[];
-      credential: string | undefined;
-    },
-  ) {
+  constructor(private readonly params: CliModuleParams) {
     super();
   }
 

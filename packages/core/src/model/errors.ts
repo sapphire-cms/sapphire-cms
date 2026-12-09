@@ -54,6 +54,7 @@ export class MissingDocumentError extends DomainError {
   }
 }
 
+// TODO: use in moveDocument operation
 export class DocumentAlreadyExistError extends DomainError {
   public readonly _tag = 'DocumentAlreadyExistError';
 

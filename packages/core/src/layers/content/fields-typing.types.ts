@@ -1,8 +1,8 @@
-import { AnyParamType, BuildParams, IValidator, ParamDef, UnknownParamDefs } from '../../common';
+import { BuildParams, IValidator, ParamDef, ParamTypes } from '../../common';
 
 export type FieldTypeMetadata<
-  TCastTo extends AnyParamType = AnyParamType,
-  TParamDefs extends readonly ParamDef[] = UnknownParamDefs,
+  TCastTo extends keyof ParamTypes,
+  TParamDefs extends readonly ParamDef[],
 > = {
   name: string;
   castTo: TCastTo;
@@ -12,13 +12,11 @@ export type FieldTypeMetadata<
 };
 
 export interface SapphireFieldTypeClass<
-  TCastTo extends AnyParamType = AnyParamType,
-  TParamDefs extends readonly ParamDef[] = UnknownParamDefs,
-  TParams extends BuildParams<TParamDefs> = BuildParams<TParamDefs>,
+  TCastTo extends keyof ParamTypes,
+  TParamDefs extends readonly ParamDef[],
 > {
-  new (params: TParams): IValidator<TCastTo>;
+  new (params: BuildParams<TParamDefs>): IValidator<ParamTypes[TCastTo]>;
   __fieldTypeMetadata?: FieldTypeMetadata<TCastTo, TParamDefs>;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type AnySapphireFieldTypeClass = SapphireFieldTypeClass<any, any, any>;
+export type UnknownSapphireFieldTypeClass = new (params: never) => IValidator<never>;

@@ -12,7 +12,7 @@ import { Outcome, Program, program } from 'defectless';
 import ora from 'ora';
 import { ModuleFormat, OutputPluginOption, rollup, RollupBuild, RollupOptions } from 'rollup';
 import { visualizer } from 'rollup-plugin-visualizer';
-import { AotResolvedParams } from './aot-module-params';
+import { AotModuleParams } from './aot-module-params';
 
 const extensions = {
   esm: 'js',
@@ -37,7 +37,7 @@ export class Bundler {
     private readonly entryFile: string,
     private readonly tsconfigFile: string,
     private readonly exclude: string[],
-    private readonly params: AotResolvedParams,
+    private readonly params: AotModuleParams,
   ) {
     this.outputFilePrefix = path.basename(getPathWithoutExtension(entryFile));
 

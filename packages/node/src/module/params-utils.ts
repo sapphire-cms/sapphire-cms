@@ -13,9 +13,9 @@ export type WorkPaths = NodeModuleParams & {
 
 export function resolveWorkPaths(params: NodeModuleParams): WorkPaths {
   const root = params.root || process.cwd();
-  const configFile = path.resolve(root, params.configFile || './sapphire-cms.config.yaml');
-  const dataDir = path.resolve(root, params.dataDir || './sapphire-cms-data');
-  const outputDir = path.resolve(root, params.outputDir || './out');
+  const configFile = path.resolve(root, params.configFile);
+  const dataDir = path.resolve(root, params.dataDir);
+  const outputDir = path.resolve(root, params.outputDir);
   const schemasDir = path.join(dataDir, 'schemas');
   const pipelinesDir = path.join(dataDir, 'pipelines');
   const shapersDir = path.join(dataDir, 'shapers');

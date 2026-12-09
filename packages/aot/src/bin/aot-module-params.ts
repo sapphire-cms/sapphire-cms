@@ -1,42 +1,32 @@
-import { getBuildParamsType, ParamDef } from '@sapphire-cms/core';
+import { buildParamsSchema, getBuildParamsType, ParamDef } from '@sapphire-cms/core';
 
 const moduleParamsDef = [
   {
     name: 'dist',
     type: 'string',
     required: false,
-    description:
-      'Path to the output directory, either absolute or relative to the project root. Defaults to `dist`.',
+    description: 'Path to the output directory, either absolute or relative to the project root.',
+    default: './dist',
   },
   {
     name: 'formats',
     type: 'string',
     required: false,
     isList: true,
-    description: 'Module formats in which bundles are generated. Defaults to `["esm", "cjs"]`.',
+    enum: ['esm', 'cjs'],
+    default: ['esm', 'cjs'],
+    description: 'Module formats in which bundles are generated.',
   },
   {
     name: 'minify',
     type: 'boolean',
     required: false,
-    description: 'Whether to generate minified versions of the bundles. Defaults to `false`.',
+    description: 'Whether to generate minified versions of the bundles.',
+    default: false,
   },
-] as const satisfies ParamDef[];
+] as const satisfies readonly ParamDef[];
 
 const _params = getBuildParamsType(moduleParamsDef);
 export type AotModuleParams = typeof _params;
 
-// TODO: create type in core after defaults will be implemented
-export type AotResolvedParams = {
-  dist: string;
-  formats: ('esm' | 'cjs')[];
-  minify: boolean;
-};
-
-export function resolveParams(params: AotModuleParams): AotResolvedParams {
-  return {
-    dist: params.dist ?? 'dist',
-    formats: (params.formats as ('esm' | 'cjs')[]) ?? ['esm', 'cjs'],
-    minify: params.minify ?? false,
-  };
-}
+export const aotParamsZodSchema = buildParamsSchema(moduleParamsDef);

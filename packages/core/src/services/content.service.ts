@@ -1,6 +1,6 @@
 import { failure, Outcome, Program, program, success } from 'defectless';
 import { inject, singleton } from 'tsyringe';
-import { AnyParams, concatErrors, deepClone, matchError, Option } from '../common';
+import { UnknownParams, concatErrors, deepClone, matchError, Option } from '../common';
 import {
   AfterInitAware,
   asId,
@@ -67,7 +67,7 @@ export class ContentService implements AfterInitAware {
     private readonly documentValidationService: DocumentValidationService,
     @inject(RenderService) private readonly renderService: RenderService,
     @inject(DI_TOKENS.PersistenceLayer)
-    private readonly persistenceLayer: PersistenceLayer<AnyParams>,
+    private readonly persistenceLayer: PersistenceLayer<UnknownParams>,
     @inject(SecureManagementLayer) private readonly managementLayer: ManagementLayer,
   ) {
     this.managementLayer.listContentSchemasPort.accept(() => {

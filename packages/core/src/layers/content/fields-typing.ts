@@ -1,18 +1,26 @@
+import { z } from 'zod/mini';
 import {
-  AnyParams,
-  AnyParamType,
-  BuildParams,
+  buildParamsSchema,
   IValidator,
   ParamDef,
   ParamTypes,
   UnknownParamDefs,
+  UnknownParams,
+  UnknownParamType,
   ValidationResult,
 } from '../../common';
-import { ModuleReference, asId, CapabilityReference } from '../../kernel';
+import { asId, CapabilityReference, ModuleReference } from '../../kernel';
 import { IFieldType } from '../../model';
-import { FieldTypeMetadata, SapphireFieldTypeClass } from './fields-typing.types';
+import {
+  FieldTypeMetadata,
+  SapphireFieldTypeClass,
+  UnknownSapphireFieldTypeClass,
+} from './fields-typing.types';
 
-const FieldTypeRegistry = new WeakMap<SapphireFieldTypeClass, FieldTypeMetadata>();
+const FieldTypeRegistry = new WeakMap<
+  UnknownSapphireFieldTypeClass,
+  FieldTypeMetadata<keyof ParamTypes, UnknownParamDefs>
+>();
 
 export function SapphireFieldType<
   TCastTo extends keyof ParamTypes,
@@ -23,29 +31,24 @@ export function SapphireFieldType<
   indexable: boolean;
   params: TParamDefs;
   example?: string;
-}): <T extends new (params: BuildParams<TParamDefs>) => IValidator<ParamTypes[TCastTo]>>(
-  target: T,
-) => void {
+}): (target: SapphireFieldTypeClass<TCastTo, TParamDefs>) => void {
   return (target) => {
-    FieldTypeRegistry.set(
-      target as unknown as SapphireFieldTypeClass,
-      config as unknown as FieldTypeMetadata,
-    );
+    FieldTypeRegistry.set(target, config);
   };
 }
 
-function getFieldTypeMetadataFromClass<T extends SapphireFieldTypeClass>(
-  target: T,
-): FieldTypeMetadata | undefined {
+function getFieldTypeMetadataFromClass(
+  target: UnknownSapphireFieldTypeClass,
+): FieldTypeMetadata<keyof ParamTypes, UnknownParamDefs> | undefined {
   return FieldTypeRegistry.get(target);
 }
 
-export class FieldType<T extends AnyParamType = AnyParamType> implements IFieldType<T> {
+export class FieldType implements IFieldType {
   constructor(
     private readonly moduleRef: ModuleReference,
-    private readonly metadata: FieldTypeMetadata<T>,
-    public readonly params: AnyParams,
-    private readonly instance: IValidator<T>,
+    private readonly metadata: FieldTypeMetadata<keyof ParamTypes, UnknownParamDefs>,
+    public readonly params: UnknownParams,
+    private readonly instance: IValidator<UnknownParamType>,
   ) {}
 
   public get ref(): CapabilityReference {
@@ -64,17 +67,17 @@ export class FieldType<T extends AnyParamType = AnyParamType> implements IFieldT
     return this.metadata.indexable;
   }
 
-  public validate(value: T): ValidationResult {
+  public validate(value: UnknownParamType): ValidationResult {
     return this.instance.validate(value);
   }
 }
 
 export class FieldTypeFactory {
-  private readonly metadata: FieldTypeMetadata;
+  private readonly metadata: FieldTypeMetadata<keyof ParamTypes, UnknownParamDefs>;
 
   constructor(
     private readonly moduleRef: ModuleReference,
-    private readonly fieldTypeClass: SapphireFieldTypeClass,
+    private readonly fieldTypeClass: UnknownSapphireFieldTypeClass,
   ) {
     this.metadata = getFieldTypeMetadataFromClass(fieldTypeClass)!;
   }
@@ -95,12 +98,16 @@ export class FieldTypeFactory {
     return this.metadata.example;
   }
 
-  public instance(params: AnyParams): FieldType {
+  public get paramsZodSchema(): z.ZodMiniType<UnknownParams> {
+    return buildParamsSchema(this.metadata.params) as z.ZodMiniType<UnknownParams>;
+  }
+
+  public instance(params: UnknownParams): FieldType {
     return new FieldType(
       this.moduleRef,
       this.metadata,
-      params as BuildParams<UnknownParamDefs>,
-      new this.fieldTypeClass(params as BuildParams<UnknownParamDefs>),
+      params,
+      new this.fieldTypeClass(params as never) as IValidator<UnknownParamType>,
     );
   }
 }

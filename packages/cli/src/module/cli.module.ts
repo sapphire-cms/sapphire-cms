@@ -32,7 +32,7 @@ const moduleParamsDef = [
       'Text editor to use for editing documents. ' +
       "If not specified, the system's default editor will be used.",
   },
-] as const satisfies ParamDef[];
+] as const satisfies readonly ParamDef[];
 
 const _params = getBuildParamsType(moduleParamsDef);
 export type CliModuleParams = typeof _params;

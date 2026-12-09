@@ -1,5 +1,5 @@
 import { failure, Outcome, success } from 'defectless';
-import { AnyParams } from '../../common';
+import { UnknownParams } from '../../common';
 import { BootstrapError, Id, Layer } from '../../kernel';
 import {
   CmsConfig,
@@ -16,7 +16,7 @@ export interface LoadedPreset {
   schemas: ContentSchema[];
 }
 
-export interface BootstrapLayer<Config extends AnyParams | undefined = undefined>
+export interface BootstrapLayer<Config extends UnknownParams | undefined = undefined>
   extends Layer<Config> {
   getCmsConfig(configRef?: string): Outcome<CmsConfig, BootstrapError>;
   loadModules(): Outcome<SapphireModuleClass[], BootstrapError>;
@@ -30,7 +30,7 @@ export interface BootstrapLayer<Config extends AnyParams | undefined = undefined
 }
 
 export function loadCmsConfig(
-  bootstrapLayer: BootstrapLayer<AnyParams>,
+  bootstrapLayer: BootstrapLayer<UnknownParams>,
   configRef?: string,
   profile?: string,
 ): Outcome<CmsConfig, BootstrapError> {
@@ -49,7 +49,7 @@ export function loadCmsConfig(
       if (profile && profile != config.profile) {
         return failure(
           new BootstrapError(
-            `Profile mismatch: loaded CMS config in file missing entry 'profile: ${config.profile}'`,
+            `Profile mismatch: loaded CMS config in file missing entry 'profile: ${profile}'`,
           ),
         );
       }

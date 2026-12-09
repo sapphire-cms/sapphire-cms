@@ -13,12 +13,14 @@ const tagsPattern = /#[a-zA-Z0-9_-\s][^#]+/g;
       description: 'List of authorized tag values that can be assigned.',
       type: 'string',
       isList: true,
+      required: true,
     },
     {
       name: 'multiple',
-      description: 'Flag indicating whether a document can have multiple tags. Defaults to false.',
+      description: 'Flag indicating whether a document can have multiple tags.',
       type: 'boolean',
       required: false,
+      default: false,
     },
   ] as const,
 })

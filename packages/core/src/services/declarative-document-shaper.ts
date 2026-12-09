@@ -1,8 +1,8 @@
 import { failure, Outcome, Program, program, success, SyncOutcome, SyncProgram } from 'defectless';
-import { deepClone } from '../common';
+import { deepClone, UnknownParams } from '../common';
 import {
   CapabilityReferenceKey,
-  CmsStartupError,
+  CmsInitializationError,
   DEFAULT_MODULE_NAME,
   ShaperError,
 } from '../kernel';
@@ -23,10 +23,10 @@ export class DeclarativeDocumentShaper implements DocumentShaper {
     shaperSchema: ShaperSchema,
     contentSchema: HydratedContentSchema,
     fieldShaperFactories: Map<CapabilityReferenceKey, FieldShaperFactory>,
-  ): SyncOutcome<DeclarativeDocumentShaper, UnknownFieldShaperError | CmsStartupError> {
+  ): SyncOutcome<DeclarativeDocumentShaper, UnknownFieldShaperError | CmsInitializationError> {
     return program(function* (): SyncProgram<
       DeclarativeDocumentShaper,
-      UnknownFieldShaperError | CmsStartupError
+      UnknownFieldShaperError | CmsInitializationError
     > {
       const fieldPipelines = new Map<string, FieldShaper[]>();
 
@@ -34,16 +34,25 @@ export class DeclarativeDocumentShaper implements DocumentShaper {
         const fieldShapers: FieldShaper[] = [];
 
         for (const fieldShaperSchema of fieldPipelineSchema.shapers) {
-          const factory = fieldShaperFactories.get(fieldShaperSchema.fieldShaper);
+          const fieldShaperFactory = fieldShaperFactories.get(fieldShaperSchema.fieldShaper);
 
-          if (!factory) {
+          if (!fieldShaperFactory) {
             return failure(new UnknownFieldShaperError(fieldShaperSchema.fieldShaper));
           }
 
+          const parsedParams: UnknownParams = yield Outcome.fromSupplier(
+            () => fieldShaperFactory.paramsZodSchema.parse(fieldShaperSchema.params),
+            (parsingError) =>
+              new CmsInitializationError(
+                `Invalid parameters for field shaper ${fieldShaperFactory.ref.key}`,
+                parsingError,
+              ),
+          );
+
           const shaper = yield Outcome.fromSupplier(
-            () => factory.instance(fieldShaperSchema.params),
+            () => fieldShaperFactory.instance(parsedParams),
             (err) =>
-              new CmsStartupError(
+              new CmsInitializationError(
                 `Failed to instantiate shaper ${fieldShaperSchema.fieldShaper}`,
                 err,
               ),
@@ -130,7 +139,7 @@ export class DeclarativeDocumentShaper implements DocumentShaper {
         if (!shaper.forTypes.includes(processedType)) {
           return failure(
             new DocumentShapingError(
-              `Shaper ${shaper.name} cannot process value of type ${processedType}`,
+              `Shaper ${shaper.ref.key} cannot process value of type ${processedType}`,
             ),
           );
         }

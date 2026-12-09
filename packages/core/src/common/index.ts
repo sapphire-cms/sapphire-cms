@@ -4,6 +4,7 @@ export * from './interpolate';
 export * from './markdown';
 export * from './option';
 export * from './pagination';
+export * from './params-utils';
 export * from './strings';
 export * from './throwable';
 export * from './validation';

@@ -1,7 +1,9 @@
 import { CommandOptions } from './common.types';
 
 export function optsToArray(opts: CommandOptions): string[] {
-  return Object.entries(opts).map(([key, value]) => `${key}=${value}`);
+  return Object.entries(opts)
+    .filter(([, value]) => !!value)
+    .map(([key, value]) => `${key}=${value!}`);
 }
 
 export function optsFromArray(arr: string[]): Map<string, string> {

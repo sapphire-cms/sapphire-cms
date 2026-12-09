@@ -1,5 +1,11 @@
 import { Outcome } from 'defectless';
-import { AnyParamType, BuildParams, MapTypeArray, ParamDef, UnknownParamDefs } from '../../common';
+import {
+  UnknownParamType,
+  BuildParams,
+  MapParamTypeArray,
+  ParamDef,
+  ParamTypes,
+} from '../../common';
 import { ShaperError } from '../../kernel';
 
 export interface ITransformer<I, O> {
@@ -7,8 +13,8 @@ export interface ITransformer<I, O> {
 }
 
 export type FieldShaperMetadata<
-  TForTypes extends ('string' | 'number' | 'boolean')[] = [],
-  TParamDefs extends readonly ParamDef[] = UnknownParamDefs,
+  TForTypes extends (keyof ParamTypes)[],
+  TParamDefs extends readonly ParamDef[],
 > = {
   name: string;
   forTypes: TForTypes;
@@ -16,15 +22,14 @@ export type FieldShaperMetadata<
 };
 
 export interface SapphireFieldShaperClass<
-  TForTypes extends ('string' | 'number' | 'boolean')[] = [],
-  TValueType extends MapTypeArray<TForTypes> = MapTypeArray<TForTypes>,
-  TParamDefs extends readonly ParamDef[] = UnknownParamDefs,
-  TParams extends BuildParams<TParamDefs> = BuildParams<TParamDefs>,
-  Output extends AnyParamType = AnyParamType,
+  TForTypes extends (keyof ParamTypes)[],
+  TParamDefs extends readonly ParamDef[],
+  Output extends UnknownParamType,
 > {
-  new (params: TParams): ITransformer<TValueType, Output>;
+  new (params: BuildParams<TParamDefs>): ITransformer<MapParamTypeArray<TForTypes>, Output>;
   __fieldShaperMetadata?: FieldShaperMetadata<TForTypes, TParamDefs>;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type AnySapphireFieldShaperClass = SapphireFieldShaperClass<any, any, any, any, any>;
+export type UnknownSapphireFieldShaperClass = new (
+  params: never,
+) => ITransformer<UnknownParamType, UnknownParamType>;

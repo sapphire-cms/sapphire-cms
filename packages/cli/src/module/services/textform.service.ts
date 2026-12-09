@@ -78,7 +78,8 @@ export class TextFormService {
 
     for (const fieldSchema of this.contentSchema.fields) {
       const example = fieldSchema.example || fieldSchema.type.example;
-      const values = previousInput[fieldSchema.name] || [];
+      const values =
+        previousInput[fieldSchema.name] || (fieldSchema.default ? [fieldSchema.default] : []);
 
       const formField: TextFormField<typeof fieldSchema.type.castTo> = {
         name: fieldSchema.name,
@@ -89,7 +90,7 @@ export class TextFormService {
           isRequired: fieldSchema.required,
           declaredType: fieldSchema.type.ref.key,
           description: fieldSchema.description,
-          example,
+          example: example ? String(example) : undefined,
           notes: [],
         },
       };

@@ -5,33 +5,58 @@ export type ParamTypes = {
 };
 
 // Helper to map an array of keys to their types
-export type MapTypeArray<T extends readonly (keyof ParamTypes)[]> = ParamTypes[T[number]];
+export type MapParamTypeArray<T extends readonly (keyof ParamTypes)[]> = ParamTypes[T[number]];
 
-export type AnyParamType = string | number | boolean;
+export type UnknownParamType = string | number | boolean;
 
-// TODO: add default, example and enum
-export type ParamDef<Name extends string = string> = {
-  name: Name;
+type ResolveParamType<
+  P extends keyof ParamTypes,
+  IsList extends boolean | undefined,
+> = IsList extends true ? ParamTypes[P][] : ParamTypes[P];
+
+type ParamDefBase<P extends keyof ParamTypes> = {
+  name: string;
   description?: string;
-  type: keyof ParamTypes;
+  type: P;
+  enum?: readonly ParamTypes[P][];
   required?: boolean;
-  isList?: boolean;
 };
 
-type ResolveParamType<F extends ParamDef> = F['isList'] extends true
-  ? ParamTypes[F['type']][]
+export type ParamDef<ParamType extends keyof ParamTypes = keyof ParamTypes> = {
+  [P in ParamType]: ParamDefBase<P> &
+    (
+      | {
+          isList?: false;
+          example?: ResolveParamType<P, false>;
+          default?: ResolveParamType<P, false>;
+        }
+      | {
+          isList: true;
+          example?: ResolveParamType<P, true>;
+          default?: ResolveParamType<P, true>;
+        }
+    );
+}[ParamType];
+
+type IsRequiredParam<F extends ParamDef> = F extends { required: true }
+  ? true
+  : F extends { default: UnknownParamType | readonly UnknownParamType[] }
+    ? true
+    : false;
+
+type ResolveParamScalar<F extends ParamDef> = F extends { enum: readonly (infer V)[] }
+  ? V
   : ParamTypes[F['type']];
 
+type ResolveParamValue<F extends ParamDef> = F extends { isList: true }
+  ? ResolveParamScalar<F>[]
+  : ResolveParamScalar<F>;
+
 export type BuildParams<T extends readonly ParamDef[]> = {
-  [K in T[number] as K['name']]: K extends ParamDef ? ResolveParamType<K> : never;
+  [K in T[number] as IsRequiredParam<K> extends true ? K['name'] : never]-?: ResolveParamValue<K>;
+} & {
+  [K in T[number] as IsRequiredParam<K> extends true ? never : K['name']]?: ResolveParamValue<K>;
 };
 
 export type UnknownParamDefs = readonly ParamDef[];
-
-export type AnyParams = Record<string, AnyParamType | AnyParamType[]>;
-
-export function getBuildParamsType<const TParamDefs extends readonly ParamDef[]>(
-  _paramDefs: TParamDefs,
-): BuildParams<TParamDefs> {
-  return null as unknown as BuildParams<TParamDefs>;
-}
+export type UnknownParams = Record<string, UnknownParamType | UnknownParamType[]>;

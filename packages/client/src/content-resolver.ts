@@ -46,7 +46,12 @@ export class ContentResolver {
     }
 
     const mime = response.headers.get('Content-Type');
-    if (!mime?.includes(location.mediaType)) {
+    if (!mime) {
+      return Promise.reject({
+        code: 415,
+        reason: 'Content-Type header is missing in response.',
+      });
+    } else if (!mime?.includes(location.mediaType)) {
       return Promise.reject({
         code: 415,
         reason: `Unexpected type of content ${docRef.toString()}. Expected: '${location.mediaType}'; Provided: '${mime}';`,

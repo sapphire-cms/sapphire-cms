@@ -1,9 +1,8 @@
-import { AnyParams, AnyParamType, IValidator } from '../../common';
+import { UnknownParams, UnknownParamType, IValidator } from '../../common';
 import { CapabilityReference } from '../../kernel';
 
-export interface IFieldValidator<T extends AnyParamType | undefined = AnyParamType | undefined>
-  extends IValidator<T> {
+export interface IFieldValidator extends IValidator<UnknownParamType | undefined> {
   ref: CapabilityReference;
   forTypes: ('string' | 'number' | 'boolean')[];
-  params: AnyParams;
+  params: UnknownParams;
 }

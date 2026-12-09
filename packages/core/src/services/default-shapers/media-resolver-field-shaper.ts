@@ -1,13 +1,13 @@
 import { failure, Outcome, success } from 'defectless';
-import { AnyParams, Option } from '../../common';
+import { UnknownParams, Option } from '../../common';
 import { ShaperError, DocumentReference } from '../../kernel';
 import { ITransformer, MediaLayer, PersistenceLayer } from '../../layers';
 import { MissingDocumentError } from '../../model';
 
 export class MediaResolverFieldShaper implements ITransformer<string, string> {
   constructor(
-    private readonly persistenceLayer: PersistenceLayer<AnyParams>,
-    private readonly mediaLayer: MediaLayer<AnyParams>,
+    private readonly persistenceLayer: PersistenceLayer<UnknownParams>,
+    private readonly mediaLayer: MediaLayer<UnknownParams>,
   ) {}
 
   public transform(mediaDocRef: string): Outcome<string, ShaperError> {

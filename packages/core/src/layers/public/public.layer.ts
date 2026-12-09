@@ -1,5 +1,5 @@
 import {
-  AnyParams,
+  UnknownParams,
   Option,
   ContentFilter,
   ContentPagination,
@@ -21,7 +21,7 @@ export type ContentDescriptor = {
   };
 };
 
-export interface PublicLayer<Config extends AnyParams | undefined = undefined>
+export interface PublicLayer<Config extends UnknownParams | undefined = undefined>
   extends Layer<Config>,
     HttpLayer,
     AfterPortsBoundAware {

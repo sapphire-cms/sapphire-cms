@@ -1,4 +1,4 @@
-import { AnyParams } from '../../common';
+import { UnknownParams } from '../../common';
 import {
   AfterPortsBoundAware,
   AuthorizationError,
@@ -17,7 +17,7 @@ export interface DocsCopyMetadata {
   currentStep: string;
 }
 
-export interface AdminLayer<Config extends AnyParams | undefined = undefined>
+export interface AdminLayer<Config extends UnknownParams | undefined = undefined>
   extends Layer<Config>,
     HttpLayer,
     AfterPortsBoundAware {

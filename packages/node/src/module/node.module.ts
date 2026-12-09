@@ -18,39 +18,40 @@ const moduleParamsDef = [
     name: 'configFile',
     type: 'string',
     required: false,
-    description:
-      'Absolute or relative path (from the root) to the configuration file. ' +
-      'Defaults to "./sapphire-cms.config.yaml".',
+    description: 'Absolute or relative path (from the root) to the configuration file.',
+    default: './sapphire-cms.config.yaml',
   },
   {
     name: 'dataDir',
     type: 'string',
     required: false,
     description:
-      'Absolute or relative path (from the root) to the folder where CMS stores its internal data. ' +
-      'Defaults to "./sapphire-cms-data".',
+      'Absolute or relative path (from the root) to the folder where CMS stores its internal data.',
+    default: './sapphire-cms-data',
   },
   {
     name: 'outputDir',
     type: 'string',
     required: false,
     description:
-      'Absolute or relative path (from the root) to the folder where CMS outputs rendered documents. ' +
-      'Defaults to "./out".',
+      'Absolute or relative path (from the root) to the folder where CMS outputs rendered documents.',
+    default: './out',
   },
   {
     name: 'port',
     type: 'number',
     required: false,
-    description: 'Port to run the server on. Defaults to 4747.',
+    description: 'Port to run the server on.',
+    default: 4747,
   },
   {
     name: 'ssl',
     type: 'boolean',
     required: false,
-    description: 'Enable SSL for the server. Defaults to false.',
+    description: 'Enable SSL for the server.',
+    default: false,
   },
-] as const satisfies ParamDef[];
+] as const satisfies readonly ParamDef[];
 
 const _params = getBuildParamsType(moduleParamsDef);
 export type NodeModuleParams = typeof _params;

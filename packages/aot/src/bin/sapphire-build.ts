@@ -4,7 +4,7 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { Command } from '@commander-js/extra-typings';
 import {
-  AnyParams,
+  UnknownParams,
   BootstrapError,
   BootstrapLayer,
   CmsConfig,
@@ -41,7 +41,7 @@ import chalk from 'chalk';
 import { failure, Outcome, program, Program } from 'defectless';
 import { Eta } from 'eta';
 import * as packageJson from '../../package.json';
-import { AotModuleParams, resolveParams } from './aot-module-params';
+import { AotModuleParams, aotParamsZodSchema } from './aot-module-params';
 import { BundleError, Bundler } from './bundler';
 import { kebabToCamel } from './utils';
 
@@ -91,7 +91,7 @@ const main = new Command()
         return failure(new FsError(`Missing CMS config file ${configFilename}`));
       }
 
-      const systemBootstrap: BootstrapLayer<AnyParams> = yield createBootstrap(
+      const systemBootstrap: BootstrapLayer<UnknownParams> = yield createBootstrap(
         root,
         configFilenameOption.value,
       );
@@ -181,10 +181,17 @@ const main = new Command()
         presets: templatePresets,
       };
 
-      const configParams: AotModuleParams = (cmsConfig.config.modules.filter(
-        (m) => m.module === 'aot',
-      )[0]?.config || {}) as unknown as AotModuleParams;
-      const aotParams = resolveParams(configParams);
+      const aotModuleConfig =
+        cmsConfig.config.modules.filter((m) => m.module === 'aot')[0]?.config || {};
+
+      const aotParams: AotModuleParams = yield Outcome.fromSupplier(
+        () => aotParamsZodSchema.parse(aotModuleConfig),
+        (parsingError) =>
+          new YamlParsingError(
+            'Failed to parse parameters of AOT module in CMS configuration file',
+            parsingError,
+          ),
+      );
 
       const outputDir = path.resolve(root, aotParams.dist, 'sapphire-cms');
 

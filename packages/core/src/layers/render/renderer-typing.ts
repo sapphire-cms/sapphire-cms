@@ -1,5 +1,6 @@
 import { Outcome } from 'defectless';
-import { AnyParams, BuildParams, ParamDef, UnknownParamDefs } from '../../common';
+import { z } from 'zod/mini';
+import { buildParamsSchema, ParamDef, UnknownParamDefs, UnknownParams } from '../../common';
 import { asId, CapabilityReference, ModuleReference, RenderError } from '../../kernel';
 import {
   Artifact,
@@ -9,37 +10,43 @@ import {
   HydratedContentSchema,
   StoreMap,
 } from '../../model';
-import { RendererMetadata, SapphireRendererClass } from './render-typing.types';
+import {
+  RendererMetadata,
+  SapphireRendererClass,
+  UnknownSapphireRendererClass,
+} from './render-typing.types';
 import { IRenderer } from './renderer';
 
-const RendererRegistry = new WeakMap<SapphireRendererClass, RendererMetadata>();
+const RendererRegistry = new WeakMap<
+  UnknownSapphireRendererClass,
+  RendererMetadata<UnknownParamDefs>
+>();
 
-export function SapphireRenderer<
-  TParamDefs extends readonly ParamDef[] = UnknownParamDefs,
->(config: {
+export function SapphireRenderer<TParamDefs extends readonly ParamDef[]>(config: {
   name: string;
   params: TParamDefs;
-}): <T extends new (params: BuildParams<TParamDefs>) => IRenderer>(target: T) => void {
+}): (target: SapphireRendererClass<TParamDefs>) => void {
   return (target) => {
     RendererRegistry.set(target, config);
   };
 }
 
-function getRendererMetadataFromClass<T extends SapphireRendererClass>(
-  target: T,
-): RendererMetadata | undefined {
+function getRendererMetadataFromClass(
+  target: UnknownSapphireRendererClass,
+): RendererMetadata<UnknownParamDefs> | undefined {
   return RendererRegistry.get(target);
 }
 
 export class Renderer implements IRenderer {
   constructor(
-    private readonly metadata: RendererMetadata,
-    public readonly params: AnyParams,
+    private readonly moduleRef: ModuleReference,
+    private readonly metadata: RendererMetadata<UnknownParamDefs>,
+    public readonly params: UnknownParams,
     private readonly instance: IRenderer,
   ) {}
 
-  public get name(): string {
-    return this.metadata.name;
+  public get ref(): CapabilityReference {
+    return this.moduleRef.withCapability(asId(this.metadata.name));
   }
 
   public renderDocument(
@@ -62,11 +69,11 @@ export class Renderer implements IRenderer {
 }
 
 export class RendererFactory {
-  private readonly metadata: RendererMetadata;
+  private readonly metadata: RendererMetadata<UnknownParamDefs>;
 
   constructor(
     private readonly moduleRef: ModuleReference,
-    private readonly rendererClass: SapphireRendererClass,
+    private readonly rendererClass: UnknownSapphireRendererClass,
   ) {
     this.metadata = getRendererMetadataFromClass(rendererClass)!;
   }
@@ -79,11 +86,16 @@ export class RendererFactory {
     return this.metadata.params;
   }
 
-  public instance(params: AnyParams): Renderer {
+  public get paramsZodSchema(): z.ZodMiniType<UnknownParams> {
+    return buildParamsSchema(this.metadata.params) as z.ZodMiniType<UnknownParams>;
+  }
+
+  public instance(params: UnknownParams): Renderer {
     return new Renderer(
+      this.moduleRef,
       this.metadata,
       params,
-      new this.rendererClass(params as BuildParams<UnknownParamDefs>),
+      new this.rendererClass(params as never),
     );
   }
 }

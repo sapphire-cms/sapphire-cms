@@ -1,5 +1,5 @@
 import { Outcome } from 'defectless';
-import { AnyParams } from '../../common';
+import { UnknownParams } from '../../common';
 import {
   AuthorizationError,
   createPort,
@@ -11,7 +11,7 @@ import {
 import { AdminLayer, DocsCopyMetadata } from './admin.layer';
 import { PublicInfo } from './admin.types';
 
-export abstract class AbstractAdminLayer<Config extends AnyParams | undefined = undefined>
+export abstract class AbstractAdminLayer<Config extends UnknownParams | undefined = undefined>
   implements AdminLayer<Config>
 {
   public abstract readonly framework: Framework;

@@ -1,6 +1,6 @@
 import { Outcome } from 'defectless';
 import {
-  AnyParams,
+  UnknownParams,
   Option,
   ContentFilter,
   ContentPagination,
@@ -11,7 +11,7 @@ import { createPort, Framework, OuterError } from '../../kernel';
 import { AssetUrl, MissingDocumentError, UploadedMediaAsset } from '../../model';
 import { ContentDescriptor, PublicLayer } from './public.layer';
 
-export abstract class AbstractPublicLayer<Config extends AnyParams | undefined = undefined>
+export abstract class AbstractPublicLayer<Config extends UnknownParams | undefined = undefined>
   implements PublicLayer<Config>
 {
   public abstract readonly framework: Framework;

@@ -14,7 +14,7 @@ const moduleParamsDef = [
     required: true,
     description: 'Administrator password',
   },
-] as const satisfies ParamDef[];
+] as const satisfies readonly ParamDef[];
 
 const _params = getBuildParamsType(moduleParamsDef);
 export type SimpleAuthModuleParams = typeof _params;

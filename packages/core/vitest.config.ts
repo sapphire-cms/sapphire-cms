@@ -8,7 +8,7 @@ export default defineConfig({
       enabled: true,
       include: ['./test/**/*.test.ts'],
       ignoreSourceErrors: true,
-      tsconfig: 'tsconfig.json',
+      tsconfig: 'tsconfig.test.json',
     },
   },
 });

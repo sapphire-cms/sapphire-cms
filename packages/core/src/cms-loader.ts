@@ -1,5 +1,5 @@
 import { failure, Outcome, Program, program, success, SyncOutcome, SyncProgram } from 'defectless';
-import { AnyParams } from './common';
+import { UnknownParams } from './common';
 import {
   BaseLayerType,
   BootstrapError,
@@ -15,6 +15,7 @@ import {
   ModuleReferenceKey,
   PlatformError,
   PluggableLayerType,
+  module,
 } from './kernel';
 import {
   AdminLayer,
@@ -63,7 +64,7 @@ export class CmsLoader {
   private loadedModules: SapphireModuleClass[] = [];
   private readonly moduleFactories = new Map<Id, ModuleFactory>();
 
-  constructor(private readonly systemBootstrap: BootstrapLayer<AnyParams>) {}
+  constructor(private readonly systemBootstrap: BootstrapLayer<UnknownParams>) {}
 
   public loadSapphireCms(profile?: string): Outcome<SapphireCms, BootstrapError | PlatformError> {
     return program(function* (): Program<SapphireCms, BootstrapError | PlatformError> {
@@ -78,33 +79,33 @@ export class CmsLoader {
       }
 
       // Platform should be created first to fetch the environment
-      const platformLayer: PlatformLayer<AnyParams> = yield this.createBaseLayer<
-        PlatformLayer<AnyParams>
+      const platformLayer: PlatformLayer<UnknownParams> = yield this.createBaseLayer<
+        PlatformLayer<UnknownParams>
       >(BaseLayerType.PLATFORM);
 
       const env: Env = yield platformLayer.getEnv();
       this.cmsConfig = interpolateModulesConfig(this.cmsConfig!, { env });
       this.modulesConfigMap = CmsLoader.modulesConfigToMap(this.cmsConfig!.config.modules);
 
-      const bootstrapLayer: BootstrapLayer<AnyParams> = yield this.createBootstrapLayer();
-      const persistenceLayer: PersistenceLayer<AnyParams> = yield this.createBaseLayer<
-        PersistenceLayer<AnyParams>
+      const bootstrapLayer: BootstrapLayer<UnknownParams> = yield this.createBootstrapLayer();
+      const persistenceLayer: PersistenceLayer<UnknownParams> = yield this.createBaseLayer<
+        PersistenceLayer<UnknownParams>
       >(BaseLayerType.PERSISTENCE);
-      const backupLayer: PersistenceLayer<AnyParams> = yield this.createBackupLayer();
-      const mediaLayer: MediaLayer<AnyParams> = yield this.createBaseLayer<MediaLayer<AnyParams>>(
-        BaseLayerType.MEDIA,
-      );
-      const adminLayer: AdminLayer<AnyParams> = yield this.createBaseLayer<AdminLayer<AnyParams>>(
-        BaseLayerType.ADMIN,
-      );
-      const managementLayer: ManagementLayer<AnyParams> = yield this.createBaseLayer<
-        ManagementLayer<AnyParams>
+      const backupLayer: PersistenceLayer<UnknownParams> = yield this.createBackupLayer();
+      const mediaLayer: MediaLayer<UnknownParams> = yield this.createBaseLayer<
+        MediaLayer<UnknownParams>
+      >(BaseLayerType.MEDIA);
+      const adminLayer: AdminLayer<UnknownParams> = yield this.createBaseLayer<
+        AdminLayer<UnknownParams>
+      >(BaseLayerType.ADMIN);
+      const managementLayer: ManagementLayer<UnknownParams> = yield this.createBaseLayer<
+        ManagementLayer<UnknownParams>
       >(BaseLayerType.MANAGEMENT);
-      const publicLayer: PublicLayer<AnyParams> = yield this.createBaseLayer<
-        PublicLayer<AnyParams>
+      const publicLayer: PublicLayer<UnknownParams> = yield this.createBaseLayer<
+        PublicLayer<UnknownParams>
       >(BaseLayerType.PUBLIC);
-      const securityLayer: SecurityLayer<unknown, AnyParams> = yield this.createBaseLayer<
-        SecurityLayer<undefined, AnyParams>
+      const securityLayer: SecurityLayer<unknown, UnknownParams> = yield this.createBaseLayer<
+        SecurityLayer<undefined, UnknownParams>
       >(BaseLayerType.SECURITY);
 
       // Create default shapers
@@ -132,13 +133,13 @@ export class CmsLoader {
     }, this);
   }
 
-  private createBootstrapLayer(): Outcome<BootstrapLayer<AnyParams>, BootstrapError> {
+  private createBootstrapLayer(): Outcome<BootstrapLayer<UnknownParams>, BootstrapError> {
     const bootstrap = this.cmsConfig!.layers.bootstrap;
-    let bootstrapLayer: Outcome<BootstrapLayer<AnyParams>, BootstrapError>;
+    let bootstrapLayer: Outcome<BootstrapLayer<UnknownParams>, BootstrapError>;
 
     if (!bootstrap) {
       bootstrapLayer = success(this.systemBootstrap);
-    } else if (ModuleReference.isModuleRef(bootstrap)) {
+    } else {
       // Load from named module
       const moduleName = ModuleReference.safeParse(bootstrap).module;
       const moduleFactory = this.moduleFactories.get(moduleName);
@@ -146,17 +147,10 @@ export class CmsLoader {
         return failure(new BootstrapError(`Unknown module: "${moduleName}"`));
       }
 
-      bootstrapLayer = this.getLayerFromModule<BootstrapLayer<AnyParams>>(
+      bootstrapLayer = this.getLayerFromModule<BootstrapLayer<UnknownParams>>(
         moduleFactory,
         Layers.BOOTSTRAP,
       );
-    } else {
-      // Load from the file
-      // TODO: think how to track layers loaded from the file to add them in bundle
-      bootstrapLayer = Outcome.fromSupplier(
-        () => import(bootstrap),
-        (err) => new BootstrapError(`Failed to load bootstrap layer from file ${bootstrap}`, err),
-      ).map((loaded) => loaded.default as BootstrapLayer<AnyParams>);
     }
 
     return bootstrapLayer.map(
@@ -165,16 +159,16 @@ export class CmsLoader {
           bootstrapLayer,
           this.cmsConfig!,
           this.loadedModules,
-        ) as unknown as BootstrapLayer<AnyParams>,
+        ) as unknown as BootstrapLayer<UnknownParams>,
     );
   }
 
-  private createBaseLayer<L extends Layer<AnyParams>>(
+  private createBaseLayer<L extends Layer<UnknownParams>>(
     layerType: BaseLayerType,
   ): Outcome<L, BootstrapError> {
     const configLayer = this.cmsConfig!.layers[layerType];
 
-    if (configLayer && ModuleReference.isModuleRef(configLayer) && configLayer != '@default') {
+    if (configLayer && configLayer != module`@default`) {
       // Load from named module
       const moduleName = ModuleReference.safeParse(configLayer).module;
       const moduleFactory = this.moduleFactories.get(moduleName);
@@ -185,17 +179,6 @@ export class CmsLoader {
       this.usedModules.add(moduleName);
 
       return this.getLayerFromModule<L>(moduleFactory, layerType);
-    } else if (configLayer && configLayer != '@default') {
-      // Load from the file
-      // TODO: think how to track layers loaded from the file to add them in bundle
-      return Outcome.fromSupplier(
-        () => import(configLayer),
-        (err) =>
-          new BootstrapError(
-            `Failed to load ${layerType} layer from module file ${configLayer}`,
-            err,
-          ),
-      ).map((layer) => layer as L);
     } else {
       // Check default module for the layer
       const defaultLayer: L | undefined = DEFAULT_MODULE.getLayer<L>(layerType);
@@ -207,10 +190,10 @@ export class CmsLoader {
     }
   }
 
-  private createBackupLayer(): Outcome<PersistenceLayer<AnyParams>, BootstrapError> {
+  private createBackupLayer(): Outcome<PersistenceLayer<UnknownParams>, BootstrapError> {
     const configLayer = this.cmsConfig!.layers.backup;
 
-    if (configLayer && ModuleReference.isModuleRef(configLayer)) {
+    if (configLayer && configLayer != module`@default`) {
       // Load from named module
       const moduleName = ModuleReference.safeParse(configLayer).module;
       const moduleFactory = this.moduleFactories.get(moduleName);
@@ -221,28 +204,17 @@ export class CmsLoader {
       this.usedModules.add(moduleName);
 
       // Backup layer are just persistence layer from specified module
-      return this.getLayerFromModule<PersistenceLayer<AnyParams>>(
+      return this.getLayerFromModule<PersistenceLayer<UnknownParams>>(
         moduleFactory,
         Layers.PERSISTENCE,
       );
-    } else if (configLayer) {
-      // Load from the file
-      // TODO: think how to track layers loaded from the file to add them in bundle
-      return Outcome.fromSupplier(
-        () => import(configLayer),
-        (err) =>
-          new BootstrapError(
-            `Failed to load PERSISTENCE layer from module file ${configLayer}`,
-            err,
-          ),
-      ).map((layer) => layer as PersistenceLayer<AnyParams>);
     } else {
       // Return backup layer from default module
-      return success(DEFAULT_MODULE.getLayer<PersistenceLayer<AnyParams>>(Layers.PERSISTENCE));
+      return success(DEFAULT_MODULE.getLayer<PersistenceLayer<UnknownParams>>(Layers.PERSISTENCE)!);
     }
   }
 
-  private createPluggableLayers<L extends Layer<AnyParams>>(
+  private createPluggableLayers<L extends Layer<UnknownParams>>(
     layerType: PluggableLayerType,
   ): SyncOutcome<Map<ModuleReferenceKey, L>, BootstrapError> {
     const allLayers = new Map<ModuleReferenceKey, L>();
@@ -266,7 +238,7 @@ export class CmsLoader {
     }, this);
   }
 
-  private getLayerFromModule<L extends Layer<AnyParams>>(
+  private getLayerFromModule<L extends Layer<UnknownParams>>(
     moduleFactory: ModuleFactory,
     layerType: LayerType,
   ): SyncOutcome<L, BootstrapError> {
@@ -276,47 +248,48 @@ export class CmsLoader {
       );
     }
 
-    const moduleConfig = this.modulesConfigMap![moduleFactory.name];
-    if (!moduleConfig && moduleFactory.hasRequiredParams) {
-      return failure(
-        new BootstrapError(`Configuration for module ${moduleFactory.name} is missing`),
-      );
-    }
-
-    return Outcome.fromFunction(
-      (moduleConfig, layerType) => {
-        const module = moduleFactory.instance(moduleConfig);
-        return module.getLayer<L>(layerType)!;
-      },
-      (err) =>
-        new BootstrapError(
-          `Failed to get ${layerType} layer from module ${moduleFactory.name}`,
-          err,
-        ),
-    )(moduleConfig, layerType);
+    return Outcome.fromSupplier(
+      () => moduleFactory.paramsZodSchema.parse(this.modulesConfigMap![moduleFactory.name] || {}),
+      (parsingError) =>
+        new BootstrapError(`Invalid configuration for module ${moduleFactory.name}`, parsingError),
+    ).flatMap((parsedConfig) =>
+      Outcome.fromSupplier(
+        () => {
+          const module = moduleFactory.instance(parsedConfig);
+          return module.getLayer<L>(layerType)!;
+        },
+        (err) =>
+          new BootstrapError(
+            `Failed to get ${layerType} layer from module ${moduleFactory.name}`,
+            err,
+          ),
+      ),
+    );
   }
 
   private loadCmsContext(
-    bootstrapLayer: BootstrapLayer<AnyParams>,
+    bootstrapLayer: BootstrapLayer<UnknownParams>,
   ): Outcome<CmsContext, BootstrapError> {
     return program(function* (): Program<CmsContext, BootstrapError> {
       // Create pluggable layers
       const contentLayers: Map<
         ModuleReferenceKey,
-        ContentLayer<AnyParams>
-      > = yield this.createPluggableLayers<ContentLayer<AnyParams>>(PluggableLayerType.CONTENT);
+        ContentLayer<UnknownParams>
+      > = yield this.createPluggableLayers<ContentLayer<UnknownParams>>(PluggableLayerType.CONTENT);
       const renderLayers: Map<
         ModuleReferenceKey,
-        RenderLayer<AnyParams>
-      > = yield this.createPluggableLayers<RenderLayer<AnyParams>>(PluggableLayerType.RENDER);
+        RenderLayer<UnknownParams>
+      > = yield this.createPluggableLayers<RenderLayer<UnknownParams>>(PluggableLayerType.RENDER);
       const deliveryLayers: Map<
         ModuleReferenceKey,
-        DeliveryLayer<AnyParams>
-      > = yield this.createPluggableLayers<DeliveryLayer<AnyParams>>(PluggableLayerType.DELIVERY);
+        DeliveryLayer<UnknownParams>
+      > = yield this.createPluggableLayers<DeliveryLayer<UnknownParams>>(
+        PluggableLayerType.DELIVERY,
+      );
       const shaperLayers: Map<
         ModuleReferenceKey,
-        ShaperLayer<AnyParams>
-      > = yield this.createPluggableLayers<ShaperLayer<AnyParams>>(PluggableLayerType.SHAPER);
+        ShaperLayer<UnknownParams>
+      > = yield this.createPluggableLayers<ShaperLayer<UnknownParams>>(PluggableLayerType.SHAPER);
 
       // Load schemas
       const contentSchemas: ContentSchema[] = yield bootstrapLayer.getContentSchemas();

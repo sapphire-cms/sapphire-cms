@@ -105,6 +105,20 @@ export default defineConfig([
       'no-irregular-whitespace': 'error',
       'no-multiple-empty-lines': 'error',
 
+      '@typescript-eslint/restrict-template-expressions': [
+        'error',
+        {
+          allowAny: false,
+          allowArray: false,
+          allowBoolean: true,
+          allowNullish: false,
+          allowNumber: true,
+          allowRegExp: false,
+          allowNever: false,
+          allow: [],
+        },
+      ],
+
       'import/order': [
         'error',
         {

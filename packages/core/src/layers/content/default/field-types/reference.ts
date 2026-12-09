@@ -12,6 +12,7 @@ import { SapphireFieldType } from '../../fields-typing';
       name: 'store',
       description: 'Specifies the authorized store (content schema) that can be referenced.',
       type: 'string',
+      required: true,
     },
   ] as const,
 })

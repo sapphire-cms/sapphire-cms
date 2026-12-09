@@ -1,75 +1,73 @@
 import { Outcome } from 'defectless';
+import { z } from 'zod/mini';
 import {
-  AnyParams,
-  AnyParamType,
-  BuildParams,
-  MapTypeArray,
+  UnknownParamType,
   ParamDef,
+  ParamTypes,
   UnknownParamDefs,
+  UnknownParams,
+  buildParamsSchema,
 } from '../../common';
-import { ModuleReference, ShaperError, asId, CapabilityReference } from '../../kernel';
-import { FieldShaperMetadata, ITransformer, SapphireFieldShaperClass } from './field-shaping.types';
+import { asId, CapabilityReference, ModuleReference, ShaperError } from '../../kernel';
+import {
+  FieldShaperMetadata,
+  ITransformer,
+  SapphireFieldShaperClass,
+  UnknownSapphireFieldShaperClass,
+} from './field-shaping.types';
 
-const FieldShaperRegistry = new WeakMap<SapphireFieldShaperClass, FieldShaperMetadata>();
+const FieldShaperRegistry = new WeakMap<
+  UnknownSapphireFieldShaperClass,
+  FieldShaperMetadata<(keyof ParamTypes)[], UnknownParamDefs>
+>();
 
 export function SapphireFieldShaper<
-  TForTypes extends ('string' | 'number' | 'boolean')[] = [],
-  TValueType extends MapTypeArray<TForTypes> = MapTypeArray<TForTypes>,
-  TParamDefs extends readonly ParamDef[] = UnknownParamDefs,
-  Output extends AnyParamType = AnyParamType,
+  TForTypes extends (keyof ParamTypes)[],
+  TParamDefs extends readonly ParamDef[],
+  Output extends UnknownParamType,
 >(config: {
   name: string;
   forTypes: TForTypes;
   params: TParamDefs;
-}): <T extends new (params: BuildParams<TParamDefs>) => ITransformer<TValueType, Output>>(
-  target: T,
-) => void {
+}): (target: SapphireFieldShaperClass<TForTypes, TParamDefs, Output>) => void {
   return (target) => {
-    FieldShaperRegistry.set(
-      target as unknown as SapphireFieldShaperClass,
-      config as unknown as FieldShaperMetadata,
-    );
+    FieldShaperRegistry.set(target, config);
   };
 }
 
-function getFieldShaperMetadataFromClass<T extends SapphireFieldShaperClass>(
-  target: T,
-): FieldShaperMetadata | undefined {
+function getFieldShaperMetadataFromClass(
+  target: UnknownSapphireFieldShaperClass,
+): FieldShaperMetadata<(keyof ParamTypes)[], UnknownParamDefs> | undefined {
   return FieldShaperRegistry.get(target);
 }
 
-export class FieldShaper<
-  I extends AnyParamType = AnyParamType,
-  O extends AnyParamType = AnyParamType,
-> implements ITransformer<I, O>
-{
+export class FieldShaper implements ITransformer<UnknownParamType, UnknownParamType> {
   constructor(
-    private readonly metadata: FieldShaperMetadata,
-    public readonly params: AnyParams,
-    private readonly instance: ITransformer<I, O>,
+    private readonly moduleRef: ModuleReference,
+    private readonly metadata: FieldShaperMetadata<(keyof ParamTypes)[], UnknownParamDefs>,
+    public readonly params: UnknownParams,
+    private readonly instance: ITransformer<UnknownParamType, UnknownParamType>,
   ) {}
 
-  public get name(): string {
-    return this.metadata.name;
+  public get ref(): CapabilityReference {
+    return this.moduleRef.withCapability(asId(this.metadata.name));
   }
 
   public get forTypes(): ('string' | 'number' | 'boolean')[] {
-    return this.metadata.forTypes
-      ? (this.metadata.forTypes as ('string' | 'number' | 'boolean')[])
-      : ['string', 'number', 'boolean'];
+    return this.metadata.forTypes as ('string' | 'number' | 'boolean')[];
   }
 
-  public transform(input: I): Outcome<O, ShaperError> {
+  public transform(input: UnknownParamType): Outcome<UnknownParamType, ShaperError> {
     return this.instance.transform(input);
   }
 }
 
 export class FieldShaperFactory {
-  private readonly metadata: FieldShaperMetadata;
+  private readonly metadata: FieldShaperMetadata<(keyof ParamTypes)[], UnknownParamDefs>;
 
   constructor(
     private readonly moduleRef: ModuleReference,
-    private readonly fieldShaperClass: SapphireFieldShaperClass,
+    private readonly fieldShaperClass: UnknownSapphireFieldShaperClass,
   ) {
     this.metadata = getFieldShaperMetadataFromClass(fieldShaperClass)!;
   }
@@ -79,20 +77,23 @@ export class FieldShaperFactory {
   }
 
   public get forTypes(): ('string' | 'number' | 'boolean')[] {
-    return this.metadata.forTypes
-      ? (this.metadata.forTypes as ('string' | 'number' | 'boolean')[])
-      : ['string', 'number', 'boolean'];
+    return this.metadata.forTypes as ('string' | 'number' | 'boolean')[];
   }
 
   public get params(): UnknownParamDefs {
     return this.metadata.params;
   }
 
-  public instance(params: AnyParams): FieldShaper {
+  public get paramsZodSchema(): z.ZodMiniType<UnknownParams> {
+    return buildParamsSchema(this.metadata.params) as z.ZodMiniType<UnknownParams>;
+  }
+
+  public instance(params: UnknownParams): FieldShaper {
     return new FieldShaper(
+      this.moduleRef,
       this.metadata,
-      params as BuildParams<UnknownParamDefs>,
-      new this.fieldShaperClass(params as BuildParams<UnknownParamDefs>) as unknown as FieldShaper,
+      params,
+      new this.fieldShaperClass(params as never),
     );
   }
 }

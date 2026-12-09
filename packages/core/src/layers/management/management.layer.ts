@@ -1,4 +1,4 @@
-import { AnyParams, Option } from '../../common';
+import { UnknownParams, Option } from '../../common';
 import {
   AfterPortsBoundAware,
   AuthorizationError,
@@ -30,10 +30,12 @@ import {
   UploadedMediaAsset,
 } from '../../model';
 
-export interface ManagementLayer<Config extends AnyParams | undefined = undefined>
+// TODO: management layer should manipulate store schemas, content schemas should be handled by admin layer
+export interface ManagementLayer<Config extends UnknownParams | undefined = undefined>
   extends Layer<Config>,
     HttpLayer,
     AfterPortsBoundAware {
+  // TODO: rename all ports to follow convention $listContentSchemas
   listContentSchemasPort: Port<
     (credential?: Credential) => HydratedContentSchema[],
     AuthorizationError

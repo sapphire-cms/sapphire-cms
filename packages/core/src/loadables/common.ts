@@ -24,9 +24,9 @@ export const ZCapabilityReferenceSchema = z.pipe(
   z.transform(asCapability),
 );
 
-const ZScalarParamSchema = z.union([z.string(), z.number(), z.boolean()]);
+export const ZPrimitiveScalarSchema = z.union([z.string(), z.number(), z.boolean()]);
 
 export const ZParamsSchema = z._default(
-  z.record(z.string(), z.union([ZScalarParamSchema, z.array(ZScalarParamSchema)])),
+  z.record(z.string(), z.union([ZPrimitiveScalarSchema, z.array(ZPrimitiveScalarSchema)])),
   {},
 );

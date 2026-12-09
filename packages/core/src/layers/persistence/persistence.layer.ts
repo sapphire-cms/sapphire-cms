@@ -1,9 +1,9 @@
 import { Outcome } from 'defectless';
-import { AnyParams, Option } from '../../common';
+import { UnknownParams, Option } from '../../common';
 import { BranchInfo, Layer, PersistenceError } from '../../kernel';
 import { Document, DocumentInfo, HydratedContentSchema } from '../../model';
 
-export interface PersistenceLayer<Config extends AnyParams | undefined = undefined>
+export interface PersistenceLayer<Config extends UnknownParams | undefined = undefined>
   extends Layer<Config> {
   prepareSingletonRepo(schema: HydratedContentSchema): Outcome<void, PersistenceError>;
   prepareCollectionRepo(schema: HydratedContentSchema): Outcome<void, PersistenceError>;

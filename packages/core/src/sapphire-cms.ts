@@ -1,11 +1,11 @@
 import { failure, Outcome, Program, program } from 'defectless';
 import { container, InjectionToken } from 'tsyringe';
-import { AnyParams, concatErrors } from './common';
+import { UnknownParams, concatErrors } from './common';
 import {
   AfterInitAware,
   AfterPortsBoundAware,
   BeforeDestroyAware,
-  CmsStartupError,
+  CmsInitializationError,
   DI_TOKENS,
   Framework,
   HttpLayer,
@@ -53,18 +53,18 @@ const serviceTokens: InjectionToken<unknown>[] = [
 ];
 
 export class SapphireCms {
-  private readonly allLayers: Layer<AnyParams>[];
+  private readonly allLayers: Layer<UnknownParams>[];
 
   constructor(
-    public readonly platformLayer: PlatformLayer<AnyParams>,
-    public readonly bootstrapLayer: BootstrapLayer<AnyParams>,
-    adminLayer: AdminLayer<AnyParams>,
-    persistenceLayer: PersistenceLayer<AnyParams>,
-    backupLayer: PersistenceLayer<AnyParams>,
-    mediaLayer: MediaLayer<AnyParams>,
-    managementLayer: ManagementLayer<AnyParams>,
-    publicLayer: PublicLayer<AnyParams>,
-    securityLayer: SecurityLayer<unknown, AnyParams>,
+    public readonly platformLayer: PlatformLayer<UnknownParams>,
+    public readonly bootstrapLayer: BootstrapLayer<UnknownParams>,
+    adminLayer: AdminLayer<UnknownParams>,
+    persistenceLayer: PersistenceLayer<UnknownParams>,
+    backupLayer: PersistenceLayer<UnknownParams>,
+    mediaLayer: MediaLayer<UnknownParams>,
+    managementLayer: ManagementLayer<UnknownParams>,
+    publicLayer: PublicLayer<UnknownParams>,
+    securityLayer: SecurityLayer<unknown, UnknownParams>,
     cmsContext: CmsContext,
   ) {
     this.allLayers = [
@@ -96,8 +96,8 @@ export class SapphireCms {
     container.register(CmsContext, { useValue: cmsContext });
   }
 
-  public run(): Outcome<void, CmsStartupError | PlatformError | PortError> {
-    return program(function* (): Program<void, CmsStartupError | PlatformError | PortError> {
+  public run(): Outcome<void, CmsInitializationError | PlatformError | PortError> {
+    return program(function* (): Program<void, CmsInitializationError | PlatformError | PortError> {
       // Add Http layers as controllers to platform
       yield this.setControllers();
 
@@ -124,8 +124,8 @@ export class SapphireCms {
   /**
    * Add Http layers as controllers to platform.
    */
-  private setControllers(): Outcome<void, CmsStartupError> {
-    return program(function* (): Program<void, CmsStartupError> {
+  private setControllers(): Outcome<void, CmsInitializationError> {
+    return program(function* (): Program<void, CmsInitializationError> {
       for (const [key, token] of Object.entries(DI_TOKENS)) {
         const layer = container.resolve(token);
         if (isHttpLayer(layer)) {
@@ -137,43 +137,43 @@ export class SapphireCms {
             const reason = `${key} is incompatible with platform.
             ${key} uses HTTP framework ${layer.framework}.
             Platforms supports frameworks: ${this.platformLayer.supportedFrameworks.join(', ')}.`;
-            yield failure(new CmsStartupError(reason));
+            yield failure(new CmsInitializationError(reason));
           }
         }
       }
     }, this);
   }
 
-  private setWebModules(): Outcome<void, CmsStartupError> {
+  private setWebModules(): Outcome<void, CmsInitializationError> {
     return this.bootstrapLayer
       .getWebModules()
       .map((webModules) => {
         webModules.forEach((webModule) => this.platformLayer.addWebModule(webModule));
       })
-      .mapFailure((error) => new CmsStartupError('Failed to set Web Modules.', error));
+      .mapFailure((error) => new CmsInitializationError('Failed to set Web Modules.', error));
   }
 
-  private runAfterInitHooks(): Outcome<void, CmsStartupError> {
+  private runAfterInitHooks(): Outcome<void, CmsInitializationError> {
     const tasks = this.allLayers
       .filter(isAfterInitAware)
       .map((layer) => (layer as AfterInitAware).afterInit());
 
     return Outcome.all(tasks)
       .map(() => {})
-      .mapFailure((errors) => concatErrors(errors, CmsStartupError));
+      .mapFailure((errors) => concatErrors(errors, CmsInitializationError));
   }
 
-  private runAfterPortsBoundHooks(): Outcome<void, CmsStartupError> {
+  private runAfterPortsBoundHooks(): Outcome<void, CmsInitializationError> {
     const tasks = this.allLayers
       .filter(isAfterPortsBoundAware)
       .map((layer) => (layer as AfterPortsBoundAware).afterPortsBound());
 
     return Outcome.all(tasks)
       .map(() => {})
-      .mapFailure((errors) => concatErrors(errors, CmsStartupError));
+      .mapFailure((errors) => concatErrors(errors, CmsInitializationError));
   }
 
-  private instantiateServices(): Outcome<void, CmsStartupError> {
+  private instantiateServices(): Outcome<void, CmsInitializationError> {
     const tasks = serviceTokens
       .map((token) => container.resolve(token))
       .filter(isAfterInitAware)
@@ -181,7 +181,7 @@ export class SapphireCms {
 
     return Outcome.all(tasks)
       .map(() => {})
-      .mapFailure((errors) => concatErrors(errors, CmsStartupError));
+      .mapFailure((errors) => concatErrors(errors, CmsInitializationError));
   }
 
   private listenOnHaltEvent(adminLayer: AdminLayer): Outcome<void, PortError> {
@@ -193,7 +193,7 @@ export class SapphireCms {
         .map((promise) =>
           Outcome.fromSupplier(
             () => promise,
-            (err) => new CmsStartupError('beforeDestroy method failed', err),
+            (err) => new CmsInitializationError('beforeDestroy method failed', err),
           ),
         );
 
@@ -211,7 +211,7 @@ export class SapphireCms {
 
   private static isHttpLayerCompatible(
     httpLayer: HttpLayer,
-    platform: PlatformLayer<AnyParams>,
+    platform: PlatformLayer<UnknownParams>,
   ): boolean {
     if (httpLayer.framework === Framework.NONE) {
       return true;

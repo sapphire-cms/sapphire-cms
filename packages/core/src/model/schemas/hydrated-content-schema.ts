@@ -6,7 +6,8 @@ export type HydratedFieldSchema = {
   name: Id;
   label?: string;
   description?: string;
-  example?: string;
+  example?: string | number;
+  default?: string | number | boolean;
   type: IFieldType;
   isList: boolean;
   required: boolean;

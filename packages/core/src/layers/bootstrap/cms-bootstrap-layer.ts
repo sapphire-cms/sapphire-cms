@@ -1,5 +1,5 @@
 import { success, Outcome } from 'defectless';
-import { AnyParams } from '../../common';
+import { UnknownParams } from '../../common';
 import { BootstrapError } from '../../kernel';
 import { CmsConfig, ContentSchema, PipelineSchema, ShaperSchema, WebModule } from '../../model';
 import { BootstrapLayer, LoadedPreset } from './bootstrap.layer';
@@ -7,7 +7,7 @@ import { SapphireModuleClass } from './bootstrap.types';
 
 export class CmsBootstrapLayer implements BootstrapLayer {
   constructor(
-    private readonly delegate: BootstrapLayer<AnyParams>,
+    private readonly delegate: BootstrapLayer<UnknownParams>,
     private readonly cmsConfig: CmsConfig,
     private readonly loadedModules: SapphireModuleClass[],
   ) {}
