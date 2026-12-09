@@ -33,7 +33,11 @@ It enables powerful and flexible content modeling out of the box.
 - `reference` - A field used to reference other documents within the CMS.
 - `rich-text` - Stores large chunks of formatted text, designed for core document content.
 - `tag` - Allows attaching custom tags to documents.
-- `text` - A field for labels or short unformatted text values.
+- `text` - Labels or short unformatted text values.
+- `url` - Absolute URL.
+- `date` - Local calendar date.
+- `time` - Time of day without date or timezone information.
+- `date-time` - A calendar date and time in UTC.
 
 For a complete guide to field types, check the [official documentation](https://sapphire-cms.io/docs/content-modeling/field-types).
 
@@ -42,6 +46,8 @@ For a complete guide to field types, check the [official documentation](https://
 - `between` - Ensures that a field’s numeric value falls within a specified range.
 - `integer` - Ensures that the field value is an integer.
 - `required` - Ensures the value for the field is provided.
+- `length` - Ensures that a field’s string value has a length within a specified range.
+- `pattern` - Ensures that a field’s string value matches a specified regular expression.
 
 Full details and usage examples can be found in the [field validators documentation](https://sapphire-cms.io/docs/content-modeling/field-validators).
 
