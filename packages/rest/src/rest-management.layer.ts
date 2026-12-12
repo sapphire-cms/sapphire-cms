@@ -51,7 +51,7 @@ export class RestManagementLayer extends AbstractManagementLayer {
     const res: PlatformResponse = ctx.response;
     const credential = extractCredential(ctx);
 
-    return this.listContentSchemasPort(credential).match(
+    return this.stores.$listContentSchemas(credential).match(
       (schemas) => {
         const drySchemas = schemas.map((schema) =>
           Object.assign({ store: schema.store }, schema.dry),
@@ -86,7 +86,7 @@ export class RestManagementLayer extends AbstractManagementLayer {
     const res: PlatformResponse = ctx.response;
     const credential = extractCredential(ctx);
 
-    return this.getStoreContentSchemaPort(asId(store), credential).match(
+    return this.stores.$getStoreContentSchema(asId(store), credential).match(
       (optionalSchema) => {
         if (Option.isSome(optionalSchema)) {
           const schema = optionalSchema.value;
@@ -129,7 +129,7 @@ export class RestManagementLayer extends AbstractManagementLayer {
     path = typeof path === 'string' ? [path] : path;
     const docRef = new DocumentReference(store, path, docId, variant);
 
-    return this.getDocumentPort(docRef, credential).match(
+    return this.documents.$getDocument(docRef, credential).match(
       (optionalDoc) => {
         if (Option.isSome(optionalDoc)) {
           res.status(200).body(optionalDoc.value);
@@ -181,7 +181,7 @@ export class RestManagementLayer extends AbstractManagementLayer {
     path = typeof path === 'string' ? [path] : path;
     const docRef = new DocumentReference(store, path, docId, variant);
 
-    return this.putDocumentPort(docRef, content, transactionId, credential).match(
+    return this.documents.$putDocument(docRef, content, transactionId, credential).match(
       (doc) => {
         res.status(200).body(doc);
       },
@@ -231,7 +231,7 @@ export class RestManagementLayer extends AbstractManagementLayer {
     path = typeof path === 'string' ? [path] : path;
     const docRef = new DocumentReference(store, path, docId, variant);
 
-    return this.deleteDocumentPort(docRef, transactionId, credential).match(
+    return this.documents.$deleteDocument(docRef, transactionId, credential).match(
       (optionalDoc) => {
         if (Option.isSome(optionalDoc)) {
           res.status(200).body(optionalDoc.value);
@@ -275,7 +275,7 @@ export class RestManagementLayer extends AbstractManagementLayer {
     const res: PlatformResponse = ctx.response;
     const credential = extractCredential(ctx);
 
-    return this.listDocumentsPort(store, credential).match(
+    return this.documents.$listDocuments(store, credential).match(
       (docs) => {
         res.status(200).body(docs);
       },
@@ -315,7 +315,7 @@ export class RestManagementLayer extends AbstractManagementLayer {
     path = typeof path === 'string' ? [path] : path;
     const docRef = new DocumentReference(store, path, docId, variant);
 
-    return this.publishDocumentPort(docRef, credential).match(
+    return this.documents.$publishDocument(docRef, credential).match(
       () => {
         res.status(204);
       },
@@ -355,7 +355,7 @@ export class RestManagementLayer extends AbstractManagementLayer {
     const res: PlatformResponse = ctx.response;
     const credential = extractCredential(ctx);
 
-    return this.startTransactionPort(credential).match(
+    return this.transactions.$startTransaction(credential).match(
       (transactionId) => {
         res.status(201).body({
           transactionId,
@@ -388,7 +388,7 @@ export class RestManagementLayer extends AbstractManagementLayer {
     const res: PlatformResponse = ctx.response;
     const credential = extractCredential(ctx);
 
-    return this.abortTransactionPort(transactionId, credential).match(
+    return this.transactions.$abortTransaction(transactionId, credential).match(
       () => {
         res.status(204);
       },
@@ -419,7 +419,7 @@ export class RestManagementLayer extends AbstractManagementLayer {
     const res: PlatformResponse = ctx.response;
     const credential = extractCredential(ctx);
 
-    return this.completeTransactionPort(transactionId, credential).match(
+    return this.transactions.$completeTransaction(transactionId, credential).match(
       () => {
         res.status(204);
       },
@@ -452,7 +452,7 @@ export class RestManagementLayer extends AbstractManagementLayer {
 
     path = typeof path === 'string' ? [path] : path;
 
-    return this.listFromTreePath('cms-media', path, credential).match(
+    return this.documents.$listFromTreePath('cms-media', path, credential).match(
       (result) => {
         res.status(200).body(result);
       },
@@ -492,7 +492,7 @@ export class RestManagementLayer extends AbstractManagementLayer {
 
     path = typeof path === 'string' ? [path] : path;
 
-    return this.deleteMediaPort(path, mediaId, credential).match(
+    return this.media.$deleteMedia(path, mediaId, credential).match(
       (mediaDocOption) => {
         if (Option.isSome(mediaDocOption)) {
           res.status(204);
@@ -530,7 +530,7 @@ export class RestManagementLayer extends AbstractManagementLayer {
 
     path = typeof path === 'string' ? [path] : path;
 
-    return this.mediaThumbnailPort(path, mediaId, credential).match(
+    return this.media.$mediaThumbnail(path, mediaId, credential).match(
       (asset) => {
         if ('url' in asset) {
           res.status(307).setHeader('Location', asset.url);
@@ -603,7 +603,7 @@ export class RestManagementLayer extends AbstractManagementLayer {
       content,
     };
 
-    return this.uploadMediaPort(asset, credential).match(
+    return this.media.$uploadMedia(asset, credential).match(
       () => {
         res.status(201);
       },

@@ -50,7 +50,7 @@ export class CliAdminLayer extends AbstractAdminLayer<CliModuleParams> {
     switch (this.params.cmd) {
       case Cmd.info_show:
         return Outcome.fromSupplier(() =>
-          this.publicInfoPort().match(
+          this.$publicInfo().match(
             (info: PublicInfo) => console.dir(info, { depth: null }),
             (err) => printError(err),
             (defect) => printError(defect),
@@ -58,7 +58,7 @@ export class CliAdminLayer extends AbstractAdminLayer<CliModuleParams> {
         );
       case Cmd.package_install:
         return Outcome.fromSupplier(() =>
-          this.installPackagesPort(this.params.args, credential).match(
+          this.packages.$installPackages(this.params.args, credential).match(
             () => {},
             (err) => printError(err),
             (defect) => printError(defect),
@@ -66,7 +66,7 @@ export class CliAdminLayer extends AbstractAdminLayer<CliModuleParams> {
         );
       case Cmd.package_remove:
         return Outcome.fromSupplier(() =>
-          this.removePackagesPort(this.params.args, credential).match(
+          this.packages.$removePackages(this.params.args, credential).match(
             () => {},
             (err) => printError(err),
             (defect) => printError(defect),
@@ -106,7 +106,7 @@ export class CliAdminLayer extends AbstractAdminLayer<CliModuleParams> {
         return success();
       }
 
-      const taskState: TaskState<DocsCopyMetadata> = yield this.startBackupTaskPort(credential);
+      const taskState: TaskState<DocsCopyMetadata> = yield this.tasks.$startBackupTask(credential);
       const progressService = new TaskProgressService('Backup');
 
       return this.followTask(taskState.id, progressService, credential);
@@ -125,7 +125,7 @@ export class CliAdminLayer extends AbstractAdminLayer<CliModuleParams> {
         return success();
       }
 
-      const taskState: TaskState<DocsCopyMetadata> = yield this.startRestoreTaskPort(credential);
+      const taskState: TaskState<DocsCopyMetadata> = yield this.tasks.$startRestoreTask(credential);
       const progressService = new TaskProgressService('Restore');
 
       return this.followTask(taskState.id, progressService, credential);
@@ -146,8 +146,8 @@ export class CliAdminLayer extends AbstractAdminLayer<CliModuleParams> {
 
       do {
         taskState = yield CliAdminLayer.taskCanceled
-          ? this.abortTaskPort(taskId, credential)
-          : this.taskStatusPort(taskId, credential);
+          ? this.tasks.$abortTask(taskId, credential)
+          : this.tasks.$taskStatus(taskId, credential);
 
         if (taskState.metadata) {
           progressService.progress(taskState);

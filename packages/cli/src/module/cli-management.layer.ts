@@ -197,7 +197,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
   }
 
   private listSchemas(credential?: Credential): Outcome<void, PortError | AuthorizationError> {
-    return this.listContentSchemasPort(credential).map((schemas) => {
+    return this.stores.$listContentSchemas(credential).map((schemas) => {
       console.log(renderContentSchemas(schemas));
     });
   }
@@ -206,7 +206,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
     store: string,
     credential?: Credential,
   ): Outcome<void, UnknownContentTypeError | OuterError | PortError | AuthorizationError> {
-    return this.listDocumentsPort(store, credential).map((docsInfo) => {
+    return this.documents.$listDocuments(store, credential).map((docsInfo) => {
       for (const docInfo of docsInfo) {
         let str = chalk.blue(docInfo.store);
 
@@ -237,7 +237,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
     | PortError
     | AuthorizationError
   > {
-    return this.getDocumentPort(docRef, credential).map((optionalDoc) => {
+    return this.documents.$getDocument(docRef, credential).map((optionalDoc) => {
       if (Option.isNone(optionalDoc)) {
         console.error(chalk.red(`Document ${docRef.toString()} doesn't exist`));
         return;
@@ -280,7 +280,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
       | DocumentReferenceParsingError
     > {
       const optionalContentSchema: Option<HydratedContentSchema> =
-        yield this.getStoreContentSchemaPort(docRef.store, credential);
+        yield this.stores.$getStoreContentSchema(docRef.store, credential);
       if (Option.isNone(optionalContentSchema)) {
         return failure(new UnknownContentTypeError(docRef.store));
       }
@@ -288,14 +288,14 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
       const contentSchema = optionalContentSchema.value;
 
       if (docRef.docId || contentSchema.type === ContentType.SINGLETON) {
-        const optionalDoc: Option<Document> = yield this.getDocumentPort(docRef, credential);
+        const optionalDoc: Option<Document> = yield this.documents.$getDocument(docRef, credential);
 
         if (Option.isSome(optionalDoc)) {
           return failure(new DocumentAlreadyExistError(docRef));
         }
       }
 
-      const transactionId: string = yield this.startTransactionPort(credential);
+      const transactionId: string = yield this.transactions.$startTransaction(credential);
       const createdDocument: Document = yield this.loopInput(
         docRef,
         contentSchema,
@@ -305,7 +305,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
         undefined,
         credential,
       );
-      yield this.completeTransactionPort(transactionId, credential);
+      yield this.transactions.$completeTransaction(transactionId, credential);
       return createdDocument;
     }, this);
   }
@@ -344,20 +344,23 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
       | AuthorizationError
       | DocumentReferenceParsingError
     > {
-      const optionalContentSchema = yield this.getStoreContentSchemaPort(docRef.store, credential);
+      const optionalContentSchema = yield this.stores.$getStoreContentSchema(
+        docRef.store,
+        credential,
+      );
       if (Option.isNone(optionalContentSchema)) {
         return failure(new UnknownContentTypeError(docRef.store));
       }
 
       const contentSchema = optionalContentSchema.value;
 
-      const optionalDoc: Option<Document> = yield this.getDocumentPort(docRef, credential);
+      const optionalDoc: Option<Document> = yield this.documents.$getDocument(docRef, credential);
       if (Option.isNone(optionalDoc)) {
         return failure(new MissingDocumentError(docRef));
       }
       const doc = optionalDoc.value;
 
-      const transactionId: string = yield this.startTransactionPort(credential);
+      const transactionId: string = yield this.transactions.$startTransaction(credential);
       const editedDocument: Document = yield this.loopInput(
         docRef,
         contentSchema,
@@ -367,7 +370,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
         undefined,
         credential,
       );
-      yield this.completeTransactionPort(transactionId, credential);
+      yield this.transactions.$completeTransaction(transactionId, credential);
       return editedDocument;
     }, this);
   }
@@ -402,7 +405,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
       validation,
       credential,
     ).flatMap((content) =>
-      this.putDocumentPort(docRef, content, transactionId, credential).recover((err) =>
+      this.documents.$putDocument(docRef, content, transactionId, credential).recover((err) =>
         matchError(err, {
           InvalidDocumentError: (invalidDoc) => {
             return this.loopInput(
@@ -566,7 +569,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
     | PortError
     | AuthorizationError
   > {
-    return this.deleteDocumentPort(docRef, undefined, credential).map(() => {});
+    return this.documents.$deleteDocument(docRef, undefined, credential).map(() => {});
   }
 
   private publishDocument(
@@ -583,7 +586,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
     | PortError
     | AuthorizationError
   > {
-    return this.publishDocumentPort(docRef, credential);
+    return this.documents.$publishDocument(docRef, credential);
   }
 
   private createMedia(
@@ -606,7 +609,7 @@ export class CliManagementLayer extends AbstractManagementLayer<CliModuleParams>
 
         return asset;
       })
-      .flatMap((asset) => this.uploadMediaPort(asset, credential))
+      .flatMap((asset) => this.media.$uploadMedia(asset, credential))
       .map(() => {});
   }
 }

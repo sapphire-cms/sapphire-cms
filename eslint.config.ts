@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import js from '@eslint/js';
 import { FlatCompat } from '@eslint/eslintrc';
 import boundaries from 'eslint-plugin-boundaries';
+import portNamingConvention from './eslint-rules/port-naming-convention';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -40,6 +41,11 @@ export default defineConfig([
     plugins: {
       '@typescript-eslint': fixupPluginRules(typescriptEslint),
       boundaries,
+      sapphire: {
+        rules: {
+          'port-naming-convention': portNamingConvention,
+        },
+      },
     },
 
     languageOptions: {
@@ -52,7 +58,7 @@ export default defineConfig([
       sourceType: 'module',
 
       parserOptions: {
-        project: ['./tsconfig.json'],
+        projectService: true,
       },
     },
 
@@ -149,6 +155,8 @@ export default defineConfig([
           allowUncles: false,
         },
       ],
+
+      'sapphire/port-naming-convention': 'error',
     },
   },
 ]);

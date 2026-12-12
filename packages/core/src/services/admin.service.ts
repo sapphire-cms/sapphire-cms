@@ -12,7 +12,7 @@ export class AdminService {
     @inject(DI_TOKENS.BootstrapLayer) private readonly bootstrapLayer: BootstrapLayer,
     @inject(DI_TOKENS.SecurityLayer) private readonly securityLayer: SecurityLayer<unknown>,
   ) {
-    this.adminLayer.publicInfoPort.accept(() =>
+    this.adminLayer.$publicInfo.accept(() =>
       success({
         version: packageJson.version,
         authentication: {
@@ -21,11 +21,11 @@ export class AdminService {
       }),
     );
 
-    this.adminLayer.installPackagesPort.accept((packageNames) => {
+    this.adminLayer.packages.$installPackages.accept((packageNames) => {
       return this.bootstrapLayer.installPackages(packageNames);
     });
 
-    this.adminLayer.removePackagesPort.accept((packageNames) => {
+    this.adminLayer.packages.$removePackages.accept((packageNames) => {
       return this.bootstrapLayer.removePackages(packageNames);
     });
   }

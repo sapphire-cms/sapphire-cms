@@ -37,7 +37,7 @@ export class RestAdminLayer extends AbstractAdminLayer {
   public publicInfo(@Context() ctx: PlatformContext): Promise<void> {
     const res: PlatformResponse = ctx.response;
 
-    return this.publicInfoPort().match(
+    return this.$publicInfo().match(
       (info: PublicInfo) => {
         res.status(200).body(info);
       },
@@ -60,7 +60,7 @@ export class RestAdminLayer extends AbstractAdminLayer {
     const res: PlatformResponse = ctx.response;
     const credential = extractCredential(ctx);
 
-    return this.installPackagesPort(packages, credential).match(
+    return this.packages.$installPackages(packages, credential).match(
       () => {
         res.status(204).body('done');
       },
@@ -91,7 +91,7 @@ export class RestAdminLayer extends AbstractAdminLayer {
     const res: PlatformResponse = ctx.response;
     const credential = extractCredential(ctx);
 
-    return this.removePackagesPort(packages, credential).match(
+    return this.packages.$removePackages(packages, credential).match(
       () => {
         res.status(204);
       },
@@ -119,7 +119,7 @@ export class RestAdminLayer extends AbstractAdminLayer {
     const res: PlatformResponse = ctx.response;
     const credential = extractCredential(ctx);
 
-    return this.startBackupTaskPort(credential).match(
+    return this.tasks.$startBackupTask(credential).match(
       (taskState: TaskState<DocsCopyMetadata>) => {
         res.status(201).body(taskState);
       },
@@ -147,7 +147,7 @@ export class RestAdminLayer extends AbstractAdminLayer {
     const res: PlatformResponse = ctx.response;
     const credential = extractCredential(ctx);
 
-    return this.startRestoreTaskPort(credential).match(
+    return this.tasks.$startRestoreTask(credential).match(
       (taskState: TaskState<DocsCopyMetadata>) => {
         res.status(201).body(taskState);
       },
@@ -178,7 +178,7 @@ export class RestAdminLayer extends AbstractAdminLayer {
     const res: PlatformResponse = ctx.response;
     const credential = extractCredential(ctx);
 
-    return this.taskStatusPort(taskId, credential).match(
+    return this.tasks.$taskStatus(taskId, credential).match(
       (taskState: TaskState<DocsCopyMetadata>) => {
         res.status(200).body(taskState);
       },
@@ -209,7 +209,7 @@ export class RestAdminLayer extends AbstractAdminLayer {
     const res: PlatformResponse = ctx.response;
     const credential = extractCredential(ctx);
 
-    return this.abortTaskPort(taskId, credential).match(
+    return this.tasks.$abortTask(taskId, credential).match(
       (taskState: TaskState<DocsCopyMetadata>) => {
         res.status(200).body(taskState);
       },
@@ -237,7 +237,7 @@ export class RestAdminLayer extends AbstractAdminLayer {
     const res: PlatformResponse = ctx.response;
     const credential = extractCredential(ctx);
 
-    return this.haltPort(credential).match(
+    return this.$halt(credential).match(
       () => {
         res.status(204);
       },

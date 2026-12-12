@@ -35,111 +35,121 @@ export abstract class AbstractManagementLayer<Config extends UnknownParams | und
 {
   public abstract readonly framework: Framework;
 
-  public readonly listContentSchemasPort = createPort<
-    (credential?: Credential) => HydratedContentSchema[],
-    AuthorizationError
-  >();
+  public readonly stores = Object.freeze({
+    $listContentSchemas: createPort<
+      (credential?: Credential) => HydratedContentSchema[],
+      AuthorizationError
+    >(),
 
-  public readonly getContentSchemaPort = createPort<
-    (schemaRef: CapabilityReference, credential?: Credential) => Option<HydratedContentSchema>,
-    AuthorizationError
-  >();
+    $getContentSchema: createPort<
+      (schemaRef: CapabilityReference, credential?: Credential) => Option<HydratedContentSchema>,
+      AuthorizationError
+    >(),
 
-  public readonly getStoreContentSchemaPort = createPort<
-    (store: Id, credential?: Credential) => Option<HydratedContentSchema>,
-    AuthorizationError
-  >();
+    $getStoreContentSchema: createPort<
+      (store: Id, credential?: Credential) => Option<HydratedContentSchema>,
+      AuthorizationError
+    >(),
+  });
 
-  public readonly listDocumentsPort = createPort<
-    (store: string, credential?: Credential) => DocumentInfo[],
-    UnknownContentTypeError | OuterError | AuthorizationError
-  >();
+  public readonly documents = Object.freeze({
+    $listDocuments: createPort<
+      (store: string, credential?: Credential) => DocumentInfo[],
+      UnknownContentTypeError | OuterError | AuthorizationError
+    >(),
 
-  public readonly listFromTreePath = createPort<
-    (store: string, path: string[], credential?: Credential) => (DocumentInfo | BranchInfo)[],
-    UnknownContentTypeError | UnsupportedContentTypeError | OuterError | AuthorizationError
-  >();
+    $listFromTreePath: createPort<
+      (store: string, path: string[], credential?: Credential) => (DocumentInfo | BranchInfo)[],
+      UnknownContentTypeError | UnsupportedContentTypeError | OuterError | AuthorizationError
+    >(),
 
-  public readonly getDocumentPort = createPort<
-    (docRef: DocumentReference, credential?: Credential) => Option<Document>,
-    | UnknownContentTypeError
-    | MissingDocIdError
-    | UnsupportedContentVariant
-    | OuterError
-    | AuthorizationError
-  >();
+    $getDocument: createPort<
+      (docRef: DocumentReference, credential?: Credential) => Option<Document>,
+      | UnknownContentTypeError
+      | MissingDocIdError
+      | UnsupportedContentVariant
+      | OuterError
+      | AuthorizationError
+    >(),
 
-  public readonly startTransactionPort = createPort<
-    (credential?: Credential) => string,
-    OuterError | AuthorizationError
-  >();
-  public readonly completeTransactionPort = createPort<
-    (transactionId: string, credential?: Credential) => void,
-    OuterError | AuthorizationError
-  >();
-  public readonly abortTransactionPort = createPort<
-    (transactionId: string, credential?: Credential) => void,
-    OuterError | AuthorizationError
-  >();
+    $putDocument: createPort<
+      (
+        docRef: DocumentReference,
+        content: DocumentContent,
+        transactionId?: string,
+        credential?: Credential,
+      ) => Document,
+      | UnknownContentTypeError
+      | MissingDocIdError
+      | UnsupportedContentVariant
+      | InvalidDocumentError
+      | DocumentShapingError
+      | OuterError
+      | AuthorizationError
+    >(),
 
-  public readonly putDocumentPort = createPort<
-    (
-      docRef: DocumentReference,
-      content: DocumentContent,
-      transactionId?: string,
-      credential?: Credential,
-    ) => Document,
-    | UnknownContentTypeError
-    | MissingDocIdError
-    | UnsupportedContentVariant
-    | InvalidDocumentError
-    | DocumentShapingError
-    | OuterError
-    | AuthorizationError
-  >();
+    $deleteDocument: createPort<
+      (
+        docRef: DocumentReference,
+        transactionId?: string,
+        credential?: Credential,
+      ) => Option<Document>,
+      | UnknownContentTypeError
+      | MissingDocIdError
+      | UnsupportedContentVariant
+      | OuterError
+      | AuthorizationError
+    >(),
 
-  public readonly deleteDocumentPort = createPort<
-    (
-      docRef: DocumentReference,
-      transactionId?: string,
-      credential?: Credential,
-    ) => Option<Document>,
-    | UnknownContentTypeError
-    | MissingDocIdError
-    | UnsupportedContentVariant
-    | OuterError
-    | AuthorizationError
-  >();
+    $publishDocument: createPort<
+      (docRef: DocumentReference, credential?: Credential) => void,
+      | UnknownContentTypeError
+      | MissingDocIdError
+      | UnsupportedContentVariant
+      | MissingDocumentError
+      | DocumentShapingError
+      | OuterError
+      | AuthorizationError
+    >(),
+  });
 
-  public readonly publishDocumentPort = createPort<
-    (docRef: DocumentReference, credential?: Credential) => void,
-    | UnknownContentTypeError
-    | MissingDocIdError
-    | UnsupportedContentVariant
-    | MissingDocumentError
-    | DocumentShapingError
-    | OuterError
-    | AuthorizationError
-  >();
+  public readonly transactions = Object.freeze({
+    $startTransaction: createPort<
+      (credential?: Credential) => string,
+      OuterError | AuthorizationError
+    >(),
 
-  public readonly uploadMediaPort = createPort<
-    (mediaAsset: MediaAsset, credential?: Credential) => Document<MediaDocumentContent>,
-    OuterError | AuthorizationError
-  >();
+    $completeTransaction: createPort<
+      (transactionId: string, credential?: Credential) => void,
+      OuterError | AuthorizationError
+    >(),
 
-  public readonly mediaThumbnailPort = createPort<
-    (path: string[], mediaId: string, credential?: Credential) => UploadedMediaAsset | AssetUrl,
-    MissingDocumentError | OuterError | AuthorizationError
-  >();
+    $abortTransaction: createPort<
+      (transactionId: string, credential?: Credential) => void,
+      OuterError | AuthorizationError
+    >(),
+  });
 
-  public readonly deleteMediaPort = createPort<
-    (
-      path: string[],
-      mediaId: string,
-      credential?: Credential,
-    ) => Option<Document<MediaDocumentContent>>,
-    OuterError | AuthorizationError
-  >();
+  public readonly media = Object.freeze({
+    $uploadMedia: createPort<
+      (mediaAsset: MediaAsset, credential?: Credential) => Document<MediaDocumentContent>,
+      OuterError | AuthorizationError
+    >(),
+
+    $mediaThumbnail: createPort<
+      (path: string[], mediaId: string, credential?: Credential) => UploadedMediaAsset | AssetUrl,
+      MissingDocumentError | OuterError | AuthorizationError
+    >(),
+
+    $deleteMedia: createPort<
+      (
+        path: string[],
+        mediaId: string,
+        credential?: Credential,
+      ) => Option<Document<MediaDocumentContent>>,
+      OuterError | AuthorizationError
+    >(),
+  });
 
   public abstract afterPortsBound(): Outcome<void, never>;
 }

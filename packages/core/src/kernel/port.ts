@@ -80,5 +80,5 @@ export function createPort<
     return success();
   };
 
-  return port as Port<F, E, W>;
+  return Object.freeze(port) as Port<F, E, W>;
 }

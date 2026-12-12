@@ -36,19 +36,19 @@ export class MediaService implements AfterInitAware {
     @inject(DI_TOKENS.PersistenceLayer) private readonly persistenceLayer: PersistenceLayer,
     @inject(DI_TOKENS.MediaLayer) private readonly mediaLayer: MediaLayer,
   ) {
-    this.managementLayer.uploadMediaPort.accept((mediaAsset: MediaAsset) => {
+    this.managementLayer.media.$uploadMedia.accept((mediaAsset: MediaAsset) => {
       return this.uploadMedia(mediaAsset);
     });
 
-    this.managementLayer.deleteMediaPort.accept((path: string[], mediaId: string) => {
+    this.managementLayer.media.$deleteMedia.accept((path: string[], mediaId: string) => {
       return this.deleteMedia(path, mediaId);
     });
 
-    this.managementLayer.mediaThumbnailPort.accept((path: string[], mediaId: string) => {
+    this.managementLayer.media.$mediaThumbnail.accept((path: string[], mediaId: string) => {
       return this.getThumbnail(path, mediaId);
     });
 
-    this.publicLayer.resolveMediaPort.accept((path: string[], mediaId: string) => {
+    this.publicLayer.$resolveMedia.accept((path: string[], mediaId: string) => {
       return this.resolveMedia(path, mediaId);
     });
   }

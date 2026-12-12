@@ -25,10 +25,10 @@ export class SecurityService {
     W extends (...args: Parameters<F>) => Outcome<ReturnType<F>, E> = (
       ...args: Parameters<F>
     ) => Outcome<ReturnType<F>, E>,
-  >(port: Port<F, E, W>, grant: Grant): Port<F, E | AuthorizationError, W> {
-    const newPort = createPort<F, E>();
+  >($port: Port<F, E, W>, grant: Grant): Port<F, E | AuthorizationError, W> {
+    const $newPort = createPort<F, E>();
 
-    port.accept(((...args: Parameters<F>) => {
+    $port.accept(((...args: Parameters<F>) => {
       const lastParam = args[args.length - 1];
       let credential: Credential | undefined = undefined;
 
@@ -46,13 +46,13 @@ export class SecurityService {
         })
         .flatMap((role) => {
           if (role.grants.includes(grant)) {
-            return newPort(...args);
+            return $newPort(...args);
           } else {
             return failure(new AuthorizationError('Unauthorized operation'));
           }
         });
     }) as W);
 
-    return newPort;
+    return $newPort;
   }
 }

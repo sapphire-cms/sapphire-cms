@@ -16,7 +16,7 @@ export abstract class AbstractPublicLayer<Config extends UnknownParams | undefin
 {
   public abstract readonly framework: Framework;
 
-  public readonly getContentPort = createPort<
+  public readonly $getContent = createPort<
     (
       store: string,
       path: string[],
@@ -27,7 +27,7 @@ export abstract class AbstractPublicLayer<Config extends UnknownParams | undefin
     OuterError
   >();
 
-  public readonly listContentPort = createPort<
+  public readonly $listContent = createPort<
     (
       store: string,
       path: string[],
@@ -40,7 +40,7 @@ export abstract class AbstractPublicLayer<Config extends UnknownParams | undefin
     OuterError
   >();
 
-  public readonly resolveMediaPort = createPort<
+  public readonly $resolveMedia = createPort<
     (path: string[], mediaId: string) => UploadedMediaAsset | AssetUrl,
     MissingDocumentError | OuterError
   >();

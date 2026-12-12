@@ -21,33 +21,36 @@ export interface AdminLayer<Config extends UnknownParams | undefined = undefined
   extends Layer<Config>,
     HttpLayer,
     AfterPortsBoundAware {
-  publicInfoPort: Port<() => PublicInfo>;
+  $publicInfo: Port<() => PublicInfo>;
+  $halt: Port<(credential?: Credential) => void, AuthorizationError>;
 
-  installPackagesPort: Port<
-    (packageNames: string[], credential?: Credential) => void,
-    OuterError | AuthorizationError
-  >;
-  removePackagesPort: Port<
-    (packageNames: string[], credential?: Credential) => void,
-    OuterError | AuthorizationError
-  >;
+  packages: {
+    $installPackages: Port<
+      (packageNames: string[], credential?: Credential) => void,
+      OuterError | AuthorizationError
+    >;
+    $removePackages: Port<
+      (packageNames: string[], credential?: Credential) => void,
+      OuterError | AuthorizationError
+    >;
+  };
 
-  startBackupTaskPort: Port<
-    (credential?: Credential) => TaskState<DocsCopyMetadata>,
-    OuterError | AuthorizationError
-  >;
-  startRestoreTaskPort: Port<
-    (credential?: Credential) => TaskState<DocsCopyMetadata>,
-    OuterError | AuthorizationError
-  >;
-  taskStatusPort: Port<
-    (taskId: string, credential?: Credential) => TaskState<DocsCopyMetadata>,
-    OuterError | AuthorizationError
-  >;
-  abortTaskPort: Port<
-    (taskId: string, credential?: Credential) => TaskState<DocsCopyMetadata>,
-    OuterError | AuthorizationError
-  >;
-
-  haltPort: Port<(credential?: Credential) => void, AuthorizationError>;
+  tasks: {
+    $startBackupTask: Port<
+      (credential?: Credential) => TaskState<DocsCopyMetadata>,
+      OuterError | AuthorizationError
+    >;
+    $startRestoreTask: Port<
+      (credential?: Credential) => TaskState<DocsCopyMetadata>,
+      OuterError | AuthorizationError
+    >;
+    $taskStatus: Port<
+      (taskId: string, credential?: Credential) => TaskState<DocsCopyMetadata>,
+      OuterError | AuthorizationError
+    >;
+    $abortTask: Port<
+      (taskId: string, credential?: Credential) => TaskState<DocsCopyMetadata>,
+      OuterError | AuthorizationError
+    >;
+  };
 }

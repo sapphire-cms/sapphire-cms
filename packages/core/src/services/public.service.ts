@@ -21,11 +21,11 @@ export class PublicService {
     @inject(ContentMapService) private readonly contentMapService: ContentMapService,
     @inject(DI_TOKENS.PublicLayer) private readonly publicLayer: PublicLayer,
   ) {
-    this.publicLayer.getContentPort.accept((store, path, docId, variant, mediaType) => {
+    this.publicLayer.$getContent.accept((store, path, docId, variant, mediaType) => {
       return this.getContent(store, path, docId, variant, mediaType);
     });
 
-    this.publicLayer.listContentPort.accept(
+    this.publicLayer.$listContent.accept(
       (store, path, mediaType, variants, pagination, filter, sort) => {
         return this.listContent(store, path, mediaType, variants, pagination, filter, sort);
       },

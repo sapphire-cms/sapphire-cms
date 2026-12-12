@@ -16,35 +16,38 @@ export abstract class AbstractAdminLayer<Config extends UnknownParams | undefine
 {
   public abstract readonly framework: Framework;
 
-  public readonly publicInfoPort = createPort<() => PublicInfo>();
+  public readonly $publicInfo = createPort<() => PublicInfo>();
+  public readonly $halt = createPort<(credential?: Credential) => void, AuthorizationError>();
 
-  public readonly installPackagesPort = createPort<
-    (packageNames: string[], credential?: Credential) => void,
-    OuterError | AuthorizationError
-  >();
-  public readonly removePackagesPort = createPort<
-    (packageNames: string[], credential?: Credential) => void,
-    OuterError | AuthorizationError
-  >();
+  public readonly packages = Object.freeze({
+    $installPackages: createPort<
+      (packageNames: string[], credential?: Credential) => void,
+      OuterError | AuthorizationError
+    >(),
+    $removePackages: createPort<
+      (packageNames: string[], credential?: Credential) => void,
+      OuterError | AuthorizationError
+    >(),
+  });
 
-  public readonly startBackupTaskPort = createPort<
-    (credential?: Credential) => TaskState<DocsCopyMetadata>,
-    OuterError | AuthorizationError
-  >();
-  public readonly startRestoreTaskPort = createPort<
-    (credential?: Credential) => TaskState<DocsCopyMetadata>,
-    OuterError | AuthorizationError
-  >();
-  public readonly taskStatusPort = createPort<
-    (taskId: string, credential?: Credential) => TaskState<DocsCopyMetadata>,
-    OuterError | AuthorizationError
-  >();
-  public readonly abortTaskPort = createPort<
-    (taskId: string, credential?: Credential) => TaskState<DocsCopyMetadata>,
-    OuterError | AuthorizationError
-  >();
-
-  public readonly haltPort = createPort<(credential?: Credential) => void, AuthorizationError>();
+  public readonly tasks = Object.freeze({
+    $startBackupTask: createPort<
+      (credential?: Credential) => TaskState<DocsCopyMetadata>,
+      OuterError | AuthorizationError
+    >(),
+    $startRestoreTask: createPort<
+      (credential?: Credential) => TaskState<DocsCopyMetadata>,
+      OuterError | AuthorizationError
+    >(),
+    $taskStatus: createPort<
+      (taskId: string, credential?: Credential) => TaskState<DocsCopyMetadata>,
+      OuterError | AuthorizationError
+    >(),
+    $abortTask: createPort<
+      (taskId: string, credential?: Credential) => TaskState<DocsCopyMetadata>,
+      OuterError | AuthorizationError
+    >(),
+  });
 
   public abstract afterPortsBound(): Outcome<void, never>;
 }

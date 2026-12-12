@@ -185,7 +185,7 @@ export class SapphireCms {
   }
 
   private listenOnHaltEvent(adminLayer: AdminLayer): Outcome<void, PortError> {
-    return adminLayer.haltPort.accept(() => {
+    return adminLayer.$halt.accept(() => {
       // Run before destroy hooks
       const beforeDestroyOutcomes = this.allLayers
         .filter(isBeforeDestroyAware)

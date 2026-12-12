@@ -48,7 +48,7 @@ export class RestPublicLayer extends AbstractPublicLayer {
 
     path = typeof path === 'string' ? [path] : path;
 
-    return this.getContentPort(store, path, docId, variant, mediaType).match(
+    return this.$getContent(store, path, docId, variant, mediaType).match(
       (contentOption) => {
         if (Option.isNone(contentOption)) {
           res.status(404);
@@ -108,7 +108,7 @@ export class RestPublicLayer extends AbstractPublicLayer {
     const contentFilter: ContentFilter = RestPublicLayer[_toContentFilter](filter);
     const contentSort: ContentSort = sort ? RestPublicLayer[_toContentSort](sort) : [];
 
-    return this.listContentPort(
+    return this.$listContent(
       store,
       path,
       mediaType,
@@ -146,7 +146,7 @@ export class RestPublicLayer extends AbstractPublicLayer {
 
     path = typeof path === 'string' ? [path] : path;
 
-    return this.resolveMediaPort(path, mediaId).match(
+    return this.$resolveMedia(path, mediaId).match(
       (asset) => {
         if ('url' in asset) {
           res.status(307).setHeader('Location', asset.url);

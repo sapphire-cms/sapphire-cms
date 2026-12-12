@@ -31,19 +31,19 @@ export class BackupService {
     @inject(DI_TOKENS.BackupLayer) private readonly backupLayer: PersistenceLayer,
     @inject(DI_TOKENS.PlatformLayer) private readonly platformLayer: PlatformLayer,
   ) {
-    this.adminLayer.startBackupTaskPort.accept(() => {
+    this.adminLayer.tasks.$startBackupTask.accept(() => {
       return this.backup().map(deepClone);
     });
 
-    this.adminLayer.startRestoreTaskPort.accept(() => {
+    this.adminLayer.tasks.$startRestoreTask.accept(() => {
       return this.restore().map(deepClone);
     });
 
-    this.adminLayer.taskStatusPort.accept((taskId: string) => {
+    this.adminLayer.tasks.$taskStatus.accept((taskId: string) => {
       return this.platformLayer.taskStatus<DocsCopyMetadata>(taskId).map(deepClone);
     });
 
-    this.adminLayer.abortTaskPort.accept((taskId: string) => {
+    this.adminLayer.tasks.$abortTask.accept((taskId: string) => {
       return this.platformLayer.abortTask<DocsCopyMetadata>(taskId).map(deepClone);
     });
   }

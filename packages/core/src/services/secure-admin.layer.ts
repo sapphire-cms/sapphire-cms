@@ -16,35 +16,38 @@ import { SecurityService } from './security.service';
 export class SecureAdminLayer implements AdminLayer {
   public readonly framework: Framework;
 
-  public readonly publicInfoPort: Port<() => PublicInfo>;
+  public readonly $publicInfo: Port<() => PublicInfo>;
+  public readonly $halt: Port<(credential?: Credential) => void, AuthorizationError>;
 
-  public readonly installPackagesPort: Port<
-    (packageNames: string[], credential?: Credential) => void,
-    OuterError | AuthorizationError
-  >;
-  public readonly removePackagesPort: Port<
-    (packageNames: string[], credential?: Credential) => void,
-    OuterError | AuthorizationError
-  >;
+  public readonly packages: {
+    $installPackages: Port<
+      (packageNames: string[], credential?: Credential) => void,
+      OuterError | AuthorizationError
+    >;
+    $removePackages: Port<
+      (packageNames: string[], credential?: Credential) => void,
+      OuterError | AuthorizationError
+    >;
+  };
 
-  public readonly startBackupTaskPort: Port<
-    (credential?: Credential) => TaskState<DocsCopyMetadata>,
-    OuterError | AuthorizationError
-  >;
-  public readonly startRestoreTaskPort: Port<
-    (credential?: Credential) => TaskState<DocsCopyMetadata>,
-    OuterError | AuthorizationError
-  >;
-  public readonly taskStatusPort: Port<
-    (taskId: string, credential?: Credential) => TaskState<DocsCopyMetadata>,
-    OuterError | AuthorizationError
-  >;
-  public readonly abortTaskPort: Port<
-    (taskId: string, credential?: Credential) => TaskState<DocsCopyMetadata>,
-    OuterError | AuthorizationError
-  >;
-
-  public readonly haltPort: Port<(credential?: Credential) => void, AuthorizationError>;
+  public readonly tasks: {
+    $startBackupTask: Port<
+      (credential?: Credential) => TaskState<DocsCopyMetadata>,
+      OuterError | AuthorizationError
+    >;
+    $startRestoreTask: Port<
+      (credential?: Credential) => TaskState<DocsCopyMetadata>,
+      OuterError | AuthorizationError
+    >;
+    $taskStatus: Port<
+      (taskId: string, credential?: Credential) => TaskState<DocsCopyMetadata>,
+      OuterError | AuthorizationError
+    >;
+    $abortTask: Port<
+      (taskId: string, credential?: Credential) => TaskState<DocsCopyMetadata>,
+      OuterError | AuthorizationError
+    >;
+  };
 
   constructor(
     @inject(DI_TOKENS.AdminLayer) private readonly delegate: AdminLayer,
@@ -53,35 +56,35 @@ export class SecureAdminLayer implements AdminLayer {
     this.framework = delegate.framework;
 
     // Unsecured public into port
-    this.publicInfoPort = delegate.publicInfoPort;
+    this.$publicInfo = delegate.$publicInfo;
+    this.$halt = this.securityService.authorizingPort(delegate.$halt, 'cms:halt');
 
-    this.installPackagesPort = this.securityService.authorizingPort(
-      delegate.installPackagesPort,
-      'cms:install_packages',
-    );
-    this.removePackagesPort = this.securityService.authorizingPort(
-      delegate.removePackagesPort,
-      'cms:remove_packages',
-    );
+    this.packages = Object.freeze({
+      $installPackages: this.securityService.authorizingPort(
+        delegate.packages.$installPackages,
+        'cms:install_packages',
+      ),
+      $removePackages: this.securityService.authorizingPort(
+        delegate.packages.$removePackages,
+        'cms:remove_packages',
+      ),
+    });
 
-    this.startBackupTaskPort = this.securityService.authorizingPort(
-      delegate.startBackupTaskPort,
-      'cms:exec_tasks',
-    );
-    this.startRestoreTaskPort = this.securityService.authorizingPort(
-      delegate.startRestoreTaskPort,
-      'cms:exec_tasks',
-    );
-    this.taskStatusPort = this.securityService.authorizingPort(
-      delegate.taskStatusPort,
-      'cms:exec_tasks',
-    );
-    this.abortTaskPort = this.securityService.authorizingPort(
-      delegate.abortTaskPort,
-      'cms:exec_tasks',
-    );
-
-    this.haltPort = this.securityService.authorizingPort(delegate.haltPort, 'cms:halt');
+    this.tasks = Object.freeze({
+      $startBackupTask: this.securityService.authorizingPort(
+        delegate.tasks.$startBackupTask,
+        'cms:exec_tasks',
+      ),
+      $startRestoreTask: this.securityService.authorizingPort(
+        delegate.tasks.$startRestoreTask,
+        'cms:exec_tasks',
+      ),
+      $taskStatus: this.securityService.authorizingPort(
+        delegate.tasks.$taskStatus,
+        'cms:exec_tasks',
+      ),
+      $abortTask: this.securityService.authorizingPort(delegate.tasks.$abortTask, 'cms:exec_tasks'),
+    });
   }
 
   public afterPortsBound(): Outcome<void, unknown> {

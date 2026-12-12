@@ -25,7 +25,7 @@ export interface PublicLayer<Config extends UnknownParams | undefined = undefine
   extends Layer<Config>,
     HttpLayer,
     AfterPortsBoundAware {
-  getContentPort: Port<
+  $getContent: Port<
     (
       store: string,
       path: string[],
@@ -36,7 +36,7 @@ export interface PublicLayer<Config extends UnknownParams | undefined = undefine
     OuterError
   >;
 
-  listContentPort: Port<
+  $listContent: Port<
     (
       store: string,
       path: string[],
@@ -49,7 +49,7 @@ export interface PublicLayer<Config extends UnknownParams | undefined = undefine
     OuterError
   >;
 
-  resolveMediaPort: Port<
+  $resolveMedia: Port<
     (path: string[], mediaId: string) => UploadedMediaAsset | AssetUrl,
     MissingDocumentError | OuterError
   >;

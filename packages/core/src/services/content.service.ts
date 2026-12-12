@@ -70,37 +70,37 @@ export class ContentService implements AfterInitAware {
     private readonly persistenceLayer: PersistenceLayer<UnknownParams>,
     @inject(SecureManagementLayer) private readonly managementLayer: ManagementLayer,
   ) {
-    this.managementLayer.listContentSchemasPort.accept(() => {
+    this.managementLayer.stores.$listContentSchemas.accept(() => {
       return success([...cmsContext.publicContentSchemas.values()]);
     });
 
-    this.managementLayer.getContentSchemaPort.accept((schemaRef) => {
+    this.managementLayer.stores.$getContentSchema.accept((schemaRef) => {
       return success(Option.fromNullable(this.cmsContext.allContentSchemas.get(schemaRef.key)));
     });
 
-    this.managementLayer.getStoreContentSchemaPort.accept((store) => {
+    this.managementLayer.stores.$getStoreContentSchema.accept((store) => {
       return success(Option.fromNullable(this.cmsContext.storesContentSchemas.get(store)));
     });
 
-    this.managementLayer.listDocumentsPort.accept((store) => {
+    this.managementLayer.documents.$listDocuments.accept((store) => {
       return this.listDocuments(asId(store));
     });
 
-    this.managementLayer.listFromTreePath.accept((store, path) => {
+    this.managementLayer.documents.$listFromTreePath.accept((store, path) => {
       return this.listFromTreePath(asId(store), path.map(asId));
     });
 
-    this.managementLayer.getDocumentPort.accept((docRef) => {
+    this.managementLayer.documents.$getDocument.accept((docRef) => {
       return this.getDocument(docRef);
     });
 
-    this.managementLayer.startTransactionPort.accept(() => {
+    this.managementLayer.transactions.$startTransaction.accept(() => {
       return this.persistenceLayer
         .startTransaction()
         .tap((transactionId) => this.toPublish.set(transactionId, []));
     });
 
-    this.managementLayer.completeTransactionPort.accept((transactionId: string) => {
+    this.managementLayer.transactions.$completeTransaction.accept((transactionId: string) => {
       return this.persistenceLayer.completeTransaction(transactionId).through(() => {
         const publishTasks = this.toPublish
           .get(transactionId)!
@@ -112,21 +112,21 @@ export class ContentService implements AfterInitAware {
       });
     });
 
-    this.managementLayer.abortTransactionPort.accept((transactionId: string) => {
+    this.managementLayer.transactions.$abortTransaction.accept((transactionId: string) => {
       return this.persistenceLayer
         .abortTransaction(transactionId)
         .tap(() => this.toPublish.delete(transactionId));
     });
 
-    this.managementLayer.putDocumentPort.accept((docRef, content, transactionId) => {
+    this.managementLayer.documents.$putDocument.accept((docRef, content, transactionId) => {
       return this.saveDocument(docRef, content, transactionId);
     });
 
-    this.managementLayer.deleteDocumentPort.accept((docRef, transactionId) => {
+    this.managementLayer.documents.$deleteDocument.accept((docRef, transactionId) => {
       return this.deleteDocument(docRef, transactionId);
     });
 
-    this.managementLayer.publishDocumentPort.accept((docRef) => {
+    this.managementLayer.documents.$publishDocument.accept((docRef) => {
       return this.publishDocument(docRef);
     });
   }
