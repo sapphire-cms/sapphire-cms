@@ -59,12 +59,13 @@
   },
   "scripts": {
     "build": "lerna run build --stream",
-    "build:all": "npm run clean && npm run build && npm test && npm run lint",
+    "build:all": "npm run clean && npm run build && npm test:all && npm run lint",
     "clean": "lerna run clean --stream",
     "lint": "lerna run lint --stream",
     "lint:fix": "lerna run lint:fix --stream",
     "publish:local": "lerna run publish:local --stream",
-    "test": "lerna run test --stream"
+    "test": "lerna run test --stream",
+    "test:all": "lerna run test:all --stream"
   },
   "lint-staged": {
     "*.{js,ts,tsx,json,md,yml,yaml}": "prettier --write"

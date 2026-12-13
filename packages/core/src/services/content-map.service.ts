@@ -1,5 +1,5 @@
 import { Outcome, Program, program } from 'defectless';
-import { inject, singleton } from 'tsyringe';
+import { inject, Lifecycle, scoped } from 'tsyringe';
 import {
   ArtifactMapDocument,
   ContentMapDocument,
@@ -8,7 +8,7 @@ import {
   StoreMapDocument,
   VariantMapDocument,
 } from '../cms-stores';
-import { UnknownParams, concatErrors, Option } from '../common';
+import { concatErrors, Option, UnknownParams } from '../common';
 import {
   DI_TOKENS,
   DocumentReference,
@@ -32,7 +32,7 @@ import {
   VariantMap,
 } from '../model';
 
-@singleton()
+@scoped(Lifecycle.ContainerScoped)
 export class ContentMapService {
   constructor(
     @inject(DI_TOKENS.PersistenceLayer)

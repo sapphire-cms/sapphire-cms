@@ -5,5 +5,5 @@
     "noEmit": true,
     "moduleResolution": "bundler"
   },
-  "include": ["test"]
+  "include": ["test", "integration"]
 }

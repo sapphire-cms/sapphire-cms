@@ -1,12 +1,12 @@
 import { failure, Outcome, Program, program } from 'defectless';
-import { inject, singleton } from 'tsyringe';
+import { inject, Lifecycle, scoped } from 'tsyringe';
 import { Option } from '../common';
 import {
   AfterInitAware,
   DI_TOKENS,
+  DocumentReference,
   MediaError,
   PersistenceError,
-  DocumentReference,
 } from '../kernel';
 import { ManagementLayer, MediaLayer, PersistenceLayer, PublicLayer } from '../layers';
 import {
@@ -27,7 +27,7 @@ const mediaStore = 'cms-media';
 const mediaMetadataStore = 'cms-media__metadata';
 const variant = 'default';
 
-@singleton()
+@scoped(Lifecycle.ContainerScoped)
 export class MediaService implements AfterInitAware {
   constructor(
     @inject(SecureManagementLayer) private readonly managementLayer: ManagementLayer,

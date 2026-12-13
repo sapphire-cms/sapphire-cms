@@ -1,11 +1,11 @@
 import { success } from 'defectless';
-import { inject, singleton } from 'tsyringe';
+import { inject, Lifecycle, scoped } from 'tsyringe';
 import * as packageJson from '../../package.json';
 import { DI_TOKENS } from '../kernel';
 import { AdminLayer, BootstrapLayer, SecurityLayer } from '../layers';
 import { SecureAdminLayer } from './secure-admin.layer';
 
-@singleton()
+@scoped(Lifecycle.ContainerScoped)
 export class AdminService {
   constructor(
     @inject(SecureAdminLayer) private readonly adminLayer: AdminLayer,

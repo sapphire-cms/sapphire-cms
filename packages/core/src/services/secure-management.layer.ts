@@ -1,5 +1,5 @@
 import { Outcome } from 'defectless';
-import { inject, singleton } from 'tsyringe';
+import { inject, Lifecycle, scoped } from 'tsyringe';
 import { Option } from '../common';
 import {
   AuthorizationError,
@@ -33,7 +33,7 @@ import {
 } from '../model';
 import { SecurityService } from './security.service';
 
-@singleton()
+@scoped(Lifecycle.ContainerScoped)
 export class SecureManagementLayer implements ManagementLayer {
   public readonly framework: Framework;
 

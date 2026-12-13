@@ -1,11 +1,11 @@
 import { Outcome, Program, program, success } from 'defectless';
-import { inject, singleton } from 'tsyringe';
+import { inject, Lifecycle, scoped } from 'tsyringe';
 import {
-  Option,
   ContentFilter,
   ContentPagination,
   ContentSort,
   emptyPagedResponse,
+  Option,
   PagedResponse,
 } from '../common';
 import { asModule, DeliveryError, DI_TOKENS, PersistenceError } from '../kernel';
@@ -14,7 +14,7 @@ import { ContentMap } from '../model';
 import { CmsContext } from './cms-context';
 import { ContentMapService } from './content-map.service';
 
-@singleton()
+@scoped(Lifecycle.ContainerScoped)
 export class PublicService {
   constructor(
     @inject(CmsContext) private readonly cmsContext: CmsContext,

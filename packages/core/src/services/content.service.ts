@@ -1,6 +1,6 @@
 import { failure, Outcome, Program, program, success } from 'defectless';
-import { inject, singleton } from 'tsyringe';
-import { UnknownParams, concatErrors, deepClone, matchError, Option } from '../common';
+import { inject, Lifecycle, scoped } from 'tsyringe';
+import { concatErrors, deepClone, matchError, Option, UnknownParams } from '../common';
 import {
   AfterInitAware,
   asId,
@@ -40,7 +40,7 @@ import { DocumentValidationService } from './document-validation.service';
 import { RenderService } from './render.service';
 import { SecureManagementLayer } from './secure-management.layer';
 
-@singleton()
+@scoped(Lifecycle.ContainerScoped)
 export class ContentService implements AfterInitAware {
   private readonly toPublish: Map<string, DocumentReference[]> = new Map();
 

@@ -1,5 +1,5 @@
 import { Outcome, Program, program } from 'defectless';
-import { inject, singleton } from 'tsyringe';
+import { inject, Lifecycle, scoped } from 'tsyringe';
 import { deepClone, Some } from '../common';
 import {
   asId,
@@ -22,7 +22,7 @@ import {
 import { CmsContext } from './cms-context';
 import { SecureAdminLayer } from './secure-admin.layer';
 
-@singleton()
+@scoped(Lifecycle.ContainerScoped)
 export class BackupService {
   constructor(
     @inject(CmsContext) private readonly cmsContext: CmsContext,

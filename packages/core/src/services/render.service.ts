@@ -1,5 +1,5 @@
 import { Outcome } from 'defectless';
-import { inject, singleton } from 'tsyringe';
+import { inject, Lifecycle, scoped } from 'tsyringe';
 import * as packageJson from '../../package.json';
 import { concatErrors, Option } from '../common';
 import { DeliveryError, PersistenceError, RenderError, ShaperError } from '../kernel';
@@ -19,7 +19,7 @@ import {
 import { CmsContext } from './cms-context';
 import { ContentMapService } from './content-map.service';
 
-@singleton()
+@scoped(Lifecycle.ContainerScoped)
 export class RenderService {
   constructor(
     @inject(CmsContext) private readonly cmsContext: CmsContext,

@@ -1,6 +1,6 @@
 import { failure, Outcome, Program, program } from 'defectless';
-import { container, InjectionToken } from 'tsyringe';
-import { UnknownParams, concatErrors } from './common';
+import { container, DependencyContainer, InjectionToken } from 'tsyringe';
+import { concatErrors, UnknownParams } from './common';
 import {
   AfterInitAware,
   AfterPortsBoundAware,
@@ -29,15 +29,16 @@ import {
 } from './layers';
 import {
   AdminService,
-  CmsContext,
-  ContentService,
-  SecureAdminLayer,
-  DocumentValidationService,
-  RenderService,
   BackupService,
+  CmsContext,
+  ContentMapService,
+  ContentService,
+  DocumentValidationService,
   MediaService,
   PublicService,
-  ContentMapService,
+  RenderService,
+  SecureAdminLayer,
+  SecureManagementLayer,
 } from './services';
 
 const serviceTokens: InjectionToken<unknown>[] = [
@@ -52,19 +53,35 @@ const serviceTokens: InjectionToken<unknown>[] = [
   ContentMapService,
 ];
 
+export const CMS_LAYERS = Symbol('_cmsLayers');
+
+export type CmsLayers = {
+  platformLayer: PlatformLayer<UnknownParams>;
+  bootstrapLayer: BootstrapLayer<UnknownParams>;
+  adminLayer: AdminLayer<UnknownParams>;
+  persistenceLayer: PersistenceLayer<UnknownParams>;
+  backupLayer: PersistenceLayer<UnknownParams>;
+  mediaLayer: MediaLayer<UnknownParams>;
+  managementLayer: ManagementLayer<UnknownParams>;
+  publicLayer: PublicLayer<UnknownParams>;
+  securityLayer: SecurityLayer<unknown, UnknownParams>;
+};
+
 export class SapphireCms {
+  private readonly container: DependencyContainer = container.createChildContainer();
+
   private readonly allLayers: Layer<UnknownParams>[];
 
   constructor(
     public readonly platformLayer: PlatformLayer<UnknownParams>,
     public readonly bootstrapLayer: BootstrapLayer<UnknownParams>,
     adminLayer: AdminLayer<UnknownParams>,
-    persistenceLayer: PersistenceLayer<UnknownParams>,
-    backupLayer: PersistenceLayer<UnknownParams>,
-    mediaLayer: MediaLayer<UnknownParams>,
+    private readonly persistenceLayer: PersistenceLayer<UnknownParams>,
+    private readonly backupLayer: PersistenceLayer<UnknownParams>,
+    private readonly mediaLayer: MediaLayer<UnknownParams>,
     managementLayer: ManagementLayer<UnknownParams>,
-    publicLayer: PublicLayer<UnknownParams>,
-    securityLayer: SecurityLayer<unknown, UnknownParams>,
+    private readonly publicLayer: PublicLayer<UnknownParams>,
+    private readonly securityLayer: SecurityLayer<unknown, UnknownParams>,
     cmsContext: CmsContext,
   ) {
     this.allLayers = [
@@ -83,17 +100,17 @@ export class SapphireCms {
     ];
 
     // Register layers in DI container for injection
-    container.register(DI_TOKENS.BootstrapLayer, { useValue: bootstrapLayer });
-    container.register(DI_TOKENS.PersistenceLayer, { useValue: persistenceLayer });
-    container.register(DI_TOKENS.BackupLayer, { useValue: backupLayer });
-    container.register(DI_TOKENS.MediaLayer, { useValue: mediaLayer });
-    container.register(DI_TOKENS.AdminLayer, { useValue: adminLayer });
-    container.register(DI_TOKENS.ManagementLayer, { useValue: managementLayer });
-    container.register(DI_TOKENS.PlatformLayer, { useValue: platformLayer });
-    container.register(DI_TOKENS.SecurityLayer, { useValue: securityLayer });
-    container.register(DI_TOKENS.PublicLayer, { useValue: publicLayer });
+    this.container.register(DI_TOKENS.BootstrapLayer, { useValue: bootstrapLayer });
+    this.container.register(DI_TOKENS.PersistenceLayer, { useValue: persistenceLayer });
+    this.container.register(DI_TOKENS.BackupLayer, { useValue: backupLayer });
+    this.container.register(DI_TOKENS.MediaLayer, { useValue: mediaLayer });
+    this.container.register(DI_TOKENS.AdminLayer, { useValue: adminLayer });
+    this.container.register(DI_TOKENS.ManagementLayer, { useValue: managementLayer });
+    this.container.register(DI_TOKENS.PlatformLayer, { useValue: platformLayer });
+    this.container.register(DI_TOKENS.SecurityLayer, { useValue: securityLayer });
+    this.container.register(DI_TOKENS.PublicLayer, { useValue: publicLayer });
 
-    container.register(CmsContext, { useValue: cmsContext });
+    this.container.register(CmsContext, { useValue: cmsContext });
   }
 
   public run(): Outcome<void, CmsInitializationError | PlatformError | PortError> {
@@ -116,9 +133,23 @@ export class SapphireCms {
       // Start platform
       yield this.platformLayer.start();
 
-      const adminLayer = container.resolve(SecureAdminLayer);
+      const adminLayer = this.container.resolve(SecureAdminLayer);
       return this.listenOnHaltEvent(adminLayer);
     }, this);
+  }
+
+  public get [CMS_LAYERS](): CmsLayers {
+    return {
+      adminLayer: this.container.resolve(SecureAdminLayer),
+      managementLayer: this.container.resolve(SecureManagementLayer),
+      platformLayer: this.platformLayer,
+      bootstrapLayer: this.bootstrapLayer,
+      persistenceLayer: this.persistenceLayer,
+      backupLayer: this.backupLayer,
+      mediaLayer: this.mediaLayer,
+      publicLayer: this.publicLayer,
+      securityLayer: this.securityLayer,
+    };
   }
 
   /**
@@ -127,7 +158,7 @@ export class SapphireCms {
   private setControllers(): Outcome<void, CmsInitializationError> {
     return program(function* (): Program<void, CmsInitializationError> {
       for (const [key, token] of Object.entries(DI_TOKENS)) {
-        const layer = container.resolve(token);
+        const layer = this.container.resolve(token);
         if (isHttpLayer(layer)) {
           if (SapphireCms.isHttpLayerCompatible(layer, this.platformLayer)) {
             if (layer.framework != Framework.NONE) {
@@ -175,7 +206,7 @@ export class SapphireCms {
 
   private instantiateServices(): Outcome<void, CmsInitializationError> {
     const tasks = serviceTokens
-      .map((token) => container.resolve(token))
+      .map((token) => this.container.resolve(token))
       .filter(isAfterInitAware)
       .map((service) => service.afterInit());
 

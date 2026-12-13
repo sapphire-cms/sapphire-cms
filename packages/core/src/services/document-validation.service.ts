@@ -1,7 +1,7 @@
 import { failure, Outcome, success, SyncOutcome } from 'defectless';
-import { inject, singleton } from 'tsyringe';
+import { inject, Lifecycle, scoped } from 'tsyringe';
 import { z } from 'zod/mini';
-import { UnknownParamType, skipUndefined, toZodRefinement, ValidationResult } from '../common';
+import { skipUndefined, toZodRefinement, UnknownParamType, ValidationResult } from '../common';
 import { capability, CmsInitializationError, Id } from '../kernel';
 import {
   ContentValidationResult,
@@ -14,7 +14,7 @@ import {
 } from '../model';
 import { CmsContext } from './cms-context';
 
-@singleton()
+@scoped(Lifecycle.ContainerScoped)
 export class DocumentValidationService {
   private readonly documentValidators = new Map<Id, ContentValidator>();
 

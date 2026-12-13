@@ -1,5 +1,5 @@
 import { Outcome } from 'defectless';
-import { inject, singleton } from 'tsyringe';
+import { inject, Lifecycle, scoped } from 'tsyringe';
 import {
   AuthorizationError,
   Credential,
@@ -12,7 +12,7 @@ import {
 import { AdminLayer, DocsCopyMetadata, PublicInfo } from '../layers';
 import { SecurityService } from './security.service';
 
-@singleton()
+@scoped(Lifecycle.ContainerScoped)
 export class SecureAdminLayer implements AdminLayer {
   public readonly framework: Framework;
 

@@ -1,18 +1,18 @@
 import { failure, Outcome } from 'defectless';
-import { inject, singleton } from 'tsyringe';
+import { inject, Lifecycle, scoped } from 'tsyringe';
 import { Throwable } from '../common';
 import {
   AuthorizationError,
   createPort,
+  Credential,
   DI_TOKENS,
+  Grant,
   isCredential,
   Port,
-  Credential,
-  Grant,
 } from '../kernel';
 import { SecurityLayer } from '../layers';
 
-@singleton()
+@scoped(Lifecycle.ContainerScoped)
 export class SecurityService {
   constructor(
     @inject(DI_TOKENS.SecurityLayer) private readonly securityLayer: SecurityLayer<unknown>,

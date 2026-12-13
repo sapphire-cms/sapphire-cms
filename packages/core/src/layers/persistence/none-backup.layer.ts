@@ -1,7 +1,7 @@
 import { Outcome } from 'defectless';
 import { Option } from '../../common';
 import { BranchInfo, PersistenceError } from '../../kernel';
-import { ContentMap, Document, DocumentInfo, HydratedContentSchema } from '../../model';
+import { Document, DocumentInfo, HydratedContentSchema } from '../../model';
 import { PersistenceLayer } from './persistence.layer';
 
 export class NoneBackupLayer implements PersistenceLayer {
@@ -14,10 +14,6 @@ export class NoneBackupLayer implements PersistenceLayer {
   }
 
   public prepareTreeRepo(_schema: HydratedContentSchema): Outcome<void, PersistenceError> {
-    return Outcome.failure(new PersistenceError('Backup layer is not defined'));
-  }
-
-  public getContentMap(): Outcome<Option<ContentMap>, PersistenceError> {
     return Outcome.failure(new PersistenceError('Backup layer is not defined'));
   }
 
@@ -73,13 +69,6 @@ export class NoneBackupLayer implements PersistenceLayer {
   }
 
   public abortTransaction(_transactionId: string): Outcome<void, PersistenceError> {
-    return Outcome.failure(new PersistenceError('Backup layer is not defined'));
-  }
-
-  public updateContentMap(
-    _contentMap: ContentMap,
-    _transactionId?: string,
-  ): Outcome<void, PersistenceError> {
     return Outcome.failure(new PersistenceError('Backup layer is not defined'));
   }
 

@@ -35,8 +35,8 @@ import {
   SapphireModuleClass,
   SecurityLayer,
   ShaperLayer,
+  CmsBootstrapLayer,
 } from './layers';
-import { CmsBootstrapLayer } from './layers/bootstrap/cms-bootstrap-layer';
 import {
   CmsConfig,
   ContentSchema,
