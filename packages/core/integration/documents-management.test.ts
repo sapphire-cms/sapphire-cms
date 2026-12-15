@@ -104,15 +104,14 @@ describe('Document management', () => {
         await expectSuccess(cms.management.documents.$deleteDocument(documentRef(spongeBobAuthor)));
       });
 
-      // TODO: group documents should be removed
       test('Should have empty stores for authors [and their socials]', () => {
         expect(cms.persistence.stores.get(id`author`)?.docs.size).toBe(0);
-        // expect(persistence.stores.get(id`author__social-links`)?.docs.size).toBe(0);
+        expect(cms.persistence.stores.get(id`author__social-links`)?.docs.size).toBe(0);
       });
 
       test('List documents should return empty list', async () => {
         await expectSuccess(cms.management.documents.$listDocuments('author'), []);
-        // await expectSuccess(cms.management.documents.$listDocuments('author__social-links'), []);
+        await expectSuccess(cms.management.documents.$listDocuments('author__social-links'), []);
       });
 
       test('Get document should return empty Option', async () => {

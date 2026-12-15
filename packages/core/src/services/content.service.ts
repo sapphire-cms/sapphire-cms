@@ -301,7 +301,6 @@ export class ContentService implements AfterInitAware {
     }, this);
   }
 
-  // TODO: cleanup hidden collections
   public deleteDocument(
     docRef: DocumentReference,
     transactionId?: string,
@@ -315,20 +314,53 @@ export class ContentService implements AfterInitAware {
       return failure(new UnknownContentTypeError(store));
     }
 
-    return ContentService.resolveVariant(contentSchema, variant).flatMap((variant) => {
-      switch (contentSchema.type) {
-        case ContentType.SINGLETON:
-          return this.persistenceLayer.deleteSingleton(store, variant, transactionId);
-        case ContentType.COLLECTION:
-          return docId
-            ? this.persistenceLayer.deleteFromCollection(store, docId, variant, transactionId)
-            : failure(new MissingDocIdError(ContentType.COLLECTION, store));
-        case ContentType.TREE:
-          return docId
-            ? this.persistenceLayer.deleteFromTree(store, path, docId, variant, transactionId)
-            : failure(new MissingDocIdError(ContentType.TREE, store));
+    return program(function* (): Program<
+      Option<Document>,
+      UnknownContentTypeError | MissingDocIdError | UnsupportedContentVariant | PersistenceError
+    > {
+      const deletedDocument: Option<Document> = yield ContentService.resolveVariant(
+        contentSchema,
+        variant,
+      ).flatMap((variant) => {
+        switch (contentSchema.type) {
+          case ContentType.SINGLETON:
+            return this.persistenceLayer.deleteSingleton(store, variant, transactionId);
+          case ContentType.COLLECTION:
+            return docId
+              ? this.persistenceLayer.deleteFromCollection(store, docId, variant, transactionId)
+              : failure(new MissingDocIdError(ContentType.COLLECTION, store));
+          case ContentType.TREE:
+            return docId
+              ? this.persistenceLayer.deleteFromTree(store, path, docId, variant, transactionId)
+              : failure(new MissingDocIdError(ContentType.TREE, store));
+        }
+      });
+
+      if (Option.isSome(deletedDocument)) {
+        const doc = deletedDocument.value;
+
+        for (const fieldSchema of contentSchema.fields) {
+          if (
+            fieldSchema.type.ref.is(DEFAULT_MODULE_NAME, 'group') &&
+            doc.content[fieldSchema.name]
+          ) {
+            const groupDocRefs = fieldSchema.isList
+              ? (doc.content[fieldSchema.name] as string[])
+              : [doc.content[fieldSchema.name] as string];
+
+            for (const groupDocRef of groupDocRefs) {
+              const docRef = yield DocumentReference.parse(groupDocRef).mapFailure(
+                (parsingError) => new PersistenceError(parsingError.message, parsingError),
+              );
+
+              yield this.deleteDocument(docRef, transactionId);
+            }
+          }
+        }
       }
-    });
+
+      return deletedDocument;
+    }, this);
   }
 
   public publishDocument(
